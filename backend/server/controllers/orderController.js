@@ -1,7 +1,44 @@
+/**
+ * ORDER CONTROLLER - Xử lý ĐƠN HÀNG
+ * 
+ * File này quản lý toàn bộ chức năng đặt hàng:
+ * - Kiểm tra và áp dụng mã giảm giá
+ * - Tạo đơn hàng mới
+ * - Xử lý transaction (trừ tồn kho, xóa giỏ hàng)
+ * 
+ * Quy trình đặt hàng:
+ * 1. User chọn sản phẩm từ giỏ hàng
+ * 2. (Tùy chọn) Áp dụng mã giảm giá
+ * 3. Nhập thông tin giao hàng
+ * 4. Tạo đơn hàng -> Trừ tồn kho -> Xóa giỏ hàng
+ */
+
 // backend/server/controllers/orderController.js
 const { connectDB, sql } = require('../config/dbConfig');
 
-// API kiểm tra và áp dụng mã giảm giá
+/**
+ * API 1: Kiểm tra và áp dụng mã giảm giá
+ * 
+ * Quyền truy cập: Public (không cần đăng nhập)
+ * 
+ * Mục đích: Validate mã giảm giá trước khi đặt hàng
+ * 
+ * Body:
+ * - code: Mã giảm giá (Code)
+ * - totalOrderValue: Tổng tiền đơn hàng
+ * 
+ * Các kiểm tra:
+ * 1. Mã có tồn tại không?
+ * 2. Mã đã hết hạn chưa? (kiểm tra NgayBatDau và NgayKetThuc)
+ * 3. Mã còn lượt sử dụng không? (SoLuong > 0)
+ * 4. Đơn hàng đạt giá trị tối thiểu chưa? (DonHangToiThieu)
+ * 
+ * Return:
+ * - success: true/false
+ * - discountAmount: Số tiền được giảm
+ * - finalTotal: Tổng tiền sau giảm
+ * - message: Thông báo kết quả
+ */
 exports.checkCoupon = async (req, res) => {
     const { code, totalOrderValue } = req.body;
 
@@ -137,7 +174,13 @@ exports.createOrder = async (req, res) => {
 
         let totalAmount = cartItems.recordset.reduce((sum, item) => sum + (item.SoLuong * item.Gia), 0);
 
-        // 2.5. Xử lý mã giảm giá (nếu có)
+        /**
+         * BƯỚC 3: Xử lý mã giảm giá (nếu có)
+         * - Kiểm tra mã có tồn tại trong database
+         * - Validate các điều kiện: thời gian, số lượng, đơn hàng tối thiểu
+         * - Tính số tiền được giảm (theo % hoặc số tiền cố định)
+         * - Trừ số lượng mã giảm giá (SoLuong - 1)
+         */
         let discountAmount = 0;
         if (maGiamGia) {
             try {
@@ -151,21 +194,24 @@ exports.createOrder = async (req, res) => {
                     const ngayBatDau = new Date(coupon.NgayBatDau);
                     const ngayKetThuc = new Date(coupon.NgayKetThuc);
 
-                    // Kiểm tra điều kiện sử dụng mã
+                    // Validate điều kiện sử dụng mã (phải thỏa mãn TẤT CẢ các điều kiện)
                     if (now >= ngayBatDau && now <= ngayKetThuc && coupon.SoLuong > 0 && totalAmount >= coupon.DonHangToiThieu) {
-                        // Tính số tiền giảm
+                        // Tính số tiền giảm dựa trên loại giảm giá
+                        // - Percentage: Giảm theo % (ví dụ: 10% của 1,000,000 = 100,000)
+                        // - Fixed: Giảm số tiền cố định (ví dụ: 50,000đ)
                         if (coupon.LoaiGiamGia === 'Percentage') {
                             discountAmount = (totalAmount * coupon.GiaTri) / 100;
                         } else {
                             discountAmount = coupon.GiaTri;
                         }
 
-                        // Đảm bảo không giảm quá tổng tiền
+                        // Đảm bảo số tiền giảm không vượt quá tổng tiền đơn hàng
+                        // Ví dụ: Nếu đơn 100k mà giảm 150k thì chỉ giảm tối đa 100k
                         if (discountAmount > totalAmount) {
                             discountAmount = totalAmount;
                         }
 
-                        // Trừ số lượng mã (giảm 1)
+                        // Trừ số lượng mã còn lại (mỗi lần dùng trừ 1)
                         const updateCouponReq = new sql.Request(transaction);
                         updateCouponReq.input('Code', sql.VarChar, maGiamGia.toUpperCase());
                         await updateCouponReq.query('UPDATE MaGiamGia SET SoLuong = SoLuong - 1 WHERE Code = @Code');
@@ -177,10 +223,22 @@ exports.createOrder = async (req, res) => {
             }
         }
 
-        // Tính tổng tiền sau giảm giá
+        // Tính tổng tiền cuối cùng sau khi áp dụng mã giảm giá
         const finalTotal = totalAmount - discountAmount;
 
-        // 3. Insert DonHang với COLLATE Vietnamese_CI_AS và MaGiamGia
+        /**
+         * BƯỚC 4: Tạo đơn hàng mới (INSERT vào bảng DonHang)
+         * - Lưu thông tin khách hàng: Họ tên, địa chỉ, số điện thoại
+         * - Lưu tổng tiền SAU GIẢM GIÁ (finalTotal)
+         * - Lưu mã giảm giá đã sử dụng (để tra cứu sau này)
+         * - Trạng thái mặc định: "Chờ xác nhận"
+         * - Sử dụng SCOPE_IDENTITY() để lấy MaDonHang vừa tạo
+         * 
+         * LÝ DO DÙNG COLLATE Vietnamese_CI_AS:
+         * - Đảm bảo không bị lỗi Unicode khi lưu tiếng Việt có dấu
+         * - CI = Case Insensitive (không phân biệt hoa thường)
+         * - AS = Accent Sensitive (có phân biệt dấu: à ≠ a)
+         */
         const orderReq = new sql.Request(transaction);
         orderReq.input('UserId', sql.Int, userId)
                 .input('Name', sql.NVarChar, hoTen)
@@ -198,16 +256,29 @@ exports.createOrder = async (req, res) => {
         `);
         const newOrderId = orderRes.recordset[0].MaDonHang;
 
-        // 4. Insert ChiTietDonHang & Trừ Tồn Kho (Vòng lặp không đổi)
+        /**
+         * BƯỚC 5: Lưu chi tiết đơn hàng + Trừ tồn kho
+         * Duyệt qua từng sản phẩm trong giỏ hàng và:
+         * 1. TRỪ TỒN KHO: SoLuongTon = SoLuongTon - SoLuong đã mua
+         *    - Sử dụng điều kiện WHERE ... AND SoLuongTon >= @Qty để đảm bảo không bị âm
+         *    - Nếu không đủ hàng → rowsAffected = 0 → Throw error → Rollback toàn bộ
+         * 2. LƯU CHI TIẾT: Insert vào ChiTietDonHang (MaDonHang, MaBienThe, SoLuong, DonGia)
+         * 
+         * LƯU Ý: Thao tác này trong TRANSACTION nên:
+         * - Nếu 1 sản phẩm hết hàng → Rollback tất cả (đơn hàng không được tạo)
+         * - Nếu thành công → Commit tất cả (tồn kho đã bị trừ, đơn hàng đã tạo)
+         */
         for (const item of cartItems.recordset) {
             const stockReq = new sql.Request(transaction);
             stockReq.input('Id', sql.Int, item.MaBienThe).input('Qty', sql.Int, item.SoLuong);
             
+            // Trừ tồn kho (chỉ trừ nếu còn đủ hàng)
             const updateStock = await stockReq.query(`
                 UPDATE SanPham_BienThe SET SoLuongTon = SoLuongTon - @Qty 
                 WHERE MaBienThe = @Id AND SoLuongTon >= @Qty
             `);
 
+            // Kiểm tra kết quả: Nếu không update được dòng nào = Hết hàng
             if (updateStock.rowsAffected[0] === 0) {
                 throw new Error(`Sản phẩm (ID: ${item.MaBienThe}) không đủ hàng!`);
             }
@@ -217,20 +288,28 @@ exports.createOrder = async (req, res) => {
                      .input('VariantId', sql.Int, item.MaBienThe)
                      .input('Qty', sql.Int, item.SoLuong)
                      .input('Price', sql.Decimal, item.Gia);
+            // Lưu chi tiết đơn hàng (sản phẩm nào, số lượng, giá)
             await detailReq.query(`INSERT INTO ChiTietDonHang (MaDonHang, MaBienThe, SoLuong, DonGia) VALUES (@OrderId, @VariantId, @Qty, @Price)`);
         }
 
-        // 5. Xóa các sản phẩm ĐÃ MUA khỏi Giỏ hàng (QUAN TRỌNG: Chỉ xóa món đã chọn)
-        // Phải tạo lại request mới để xóa vì request cũ đã execute
+        /**
+         * BƯỚC 6: Xóa sản phẩm đã đặt khỏi giỏ hàng
+         * LƯU Ý QUAN TRỌNG:
+         * - CHỈ xóa những sản phẩm nằm trong listItems (đã được chọn để mua)
+         * - KHÔNG xóa toàn bộ giỏ hàng (vì user có thể mua một phần)
+         * - Sử dụng IN (...) với params động để xác định chính xác món nào cần xóa
+         * - Phải tạo request mới vì request cũ đã execute rồi
+         */
         const clearReq = new sql.Request(transaction);
         clearReq.input('UserId', sql.Int, userId);
         
-        // Gán lại tham số id cho query xóa
+        // Gán lại tham số id cho query xóa (giống với params ở bước 2)
         listItems.forEach((id, index) => {
             clearReq.input(`id${index}`, sql.Int, id);
         });
 
         // Query DELETE chỉ xóa sản phẩm nằm trong IN (...)
+        // Ví dụ: Nếu giỏ có 5 món nhưng chỉ mua 3 món thì chỉ xóa 3 món đó
         await clearReq.query(`
             DELETE ct 
             FROM ChiTietGioHang ct 
@@ -239,13 +318,17 @@ exports.createOrder = async (req, res) => {
             AND ct.MaBienThe IN (${params})
         `);
 
+        // Commit transaction: Lưu tất cả thay đổi vào database
+
         await transaction.commit();
         
-        // ✅ Set charset UTF-8 cho response
+        // Set charset UTF-8 cho response để không bị lỗi tiếng Việt
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
         res.json({ message: 'Đặt hàng thành công!', orderId: newOrderId });
 
     } catch (err) {
+        // Nếu có lỗi bất kỳ (hết hàng, database error...) → Rollback toàn bộ
+        // Đơn hàng KHÔNG được tạo, tồn kho KHÔNG bị trừ, mã giảm giá KHÔNG bị trừ
         if(transaction) await transaction.rollback();
         res.status(500).json({ message: err.message });
     }

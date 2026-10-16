@@ -1,6 +1,6 @@
 USE [master]
 GO
-/****** Object:  Database [AnhMenDB]    Script Date: 12/23/2025 6:54:19 PM ******/
+/****** Object:  Database [AnhMenDB]    Script Date: 10/8/2026 10:11:24 PM ******/
 CREATE DATABASE [AnhMenDB]
  CONTAINMENT = NONE
  ON  PRIMARY 
@@ -82,7 +82,7 @@ ALTER DATABASE [AnhMenDB] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_
 GO
 USE [AnhMenDB]
 GO
-/****** Object:  Table [dbo].[BaiViet]    Script Date: 12/23/2025 6:54:19 PM ******/
+/****** Object:  Table [dbo].[BaiViet]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -101,7 +101,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[ChiTietDonHang]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[ChiTietDonHang]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -118,7 +118,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[ChiTietGioHang]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[ChiTietGioHang]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -134,7 +134,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[DanhGia]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[DanhGia]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -152,7 +152,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[DanhMuc]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[DanhMuc]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -168,7 +168,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[DonHang]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[DonHang]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -190,7 +190,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[GioHang]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[GioHang]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -205,7 +205,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[KichCo]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[KichCo]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -219,7 +219,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[MaGiamGia]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[MaGiamGia]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -240,7 +240,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[MauSac]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[MauSac]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -254,7 +254,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[NguoiDung]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[NguoiDung]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -274,7 +274,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[SanPham]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[SanPham]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -292,7 +292,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[SanPham_BienThe]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[SanPham_BienThe]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -311,7 +311,7 @@ PRIMARY KEY CLUSTERED
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[SoDiaChi]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Table [dbo].[SoDiaChi]    Script Date: 10/8/2026 10:11:24 PM ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -330,280 +330,183 @@ PRIMARY KEY CLUSTERED
 ) ON [PRIMARY]
 GO
 SET IDENTITY_INSERT [dbo].[ChiTietDonHang] ON 
-GO
+
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (1, 1, 1, 1, CAST(450000.00 AS Decimal(18, 2)))
-GO
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (2, 2, 1, 5, CAST(450000.00 AS Decimal(18, 2)))
-GO
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (3, 3, 1, 3, CAST(450000.00 AS Decimal(18, 2)))
-GO
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (4, 4, 1, 6, CAST(450000.00 AS Decimal(18, 2)))
-GO
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (5, 5, 1, 36, CAST(450000.00 AS Decimal(18, 2)))
-GO
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (6, 6, 3, 3, CAST(450000.00 AS Decimal(18, 2)))
-GO
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (7, 7, 11, 2, CAST(488000.00 AS Decimal(18, 2)))
-GO
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (8, 8, 14, 1, CAST(435000.00 AS Decimal(18, 2)))
-GO
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (9, 8, 12, 1, CAST(456000.00 AS Decimal(18, 2)))
-GO
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (10, 9, 20, 3, CAST(599000.00 AS Decimal(18, 2)))
-GO
 INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (11, 9, 31, 1, CAST(799000.00 AS Decimal(18, 2)))
-GO
+INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (18, 16, 14, 2, CAST(435000.00 AS Decimal(18, 2)))
+INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (19, 17, 12, 1, CAST(456000.00 AS Decimal(18, 2)))
+INSERT [dbo].[ChiTietDonHang] ([MaChiTietDH], [MaDonHang], [MaBienThe], [SoLuong], [DonGia]) VALUES (20, 18, 8, 1, CAST(559000.00 AS Decimal(18, 2)))
 SET IDENTITY_INSERT [dbo].[ChiTietDonHang] OFF
 GO
-SET IDENTITY_INSERT [dbo].[ChiTietGioHang] ON 
-GO
-INSERT [dbo].[ChiTietGioHang] ([MaChiTietGH], [MaGioHang], [MaBienThe], [SoLuong]) VALUES (38, 1, 11, 6)
-GO
-SET IDENTITY_INSERT [dbo].[ChiTietGioHang] OFF
-GO
 SET IDENTITY_INSERT [dbo].[DanhGia] ON 
-GO
+
 INSERT [dbo].[DanhGia] ([MaDanhGia], [MaSP], [MaNguoiDung], [SoSao], [BinhLuan], [NgayDanhGia]) VALUES (1, 8, 1, 5, N'Áo đẹp, đúng mô tả', CAST(N'2025-12-23T13:26:21.300' AS DateTime))
-GO
+INSERT [dbo].[DanhGia] ([MaDanhGia], [MaSP], [MaNguoiDung], [SoSao], [BinhLuan], [NgayDanhGia]) VALUES (2, 17, 1, 5, N'sản phẩm tốt', CAST(N'2026-09-22T21:51:44.143' AS DateTime))
 SET IDENTITY_INSERT [dbo].[DanhGia] OFF
 GO
 SET IDENTITY_INSERT [dbo].[DanhMuc] ON 
-GO
+
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (0, N'Áo', NULL, N'Các loại áo nam thời trang')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (1, N'Quần', NULL, N'Các loại quần nam')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (2, N'Phụ Kiện', NULL, N'Giày, dép, thắt lưng, ví...')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (3, N'Áo Phông', 0, N'Áo phông năng động')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (4, N'Áo Sơ Mi', 0, N'Sơ mi công sở, đi chơi')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (5, N'Áo Thun', 0, N'Áo thun cotton, polo')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (6, N'Áo Khoác', 0, N'Áo khoác gió, bomber')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (7, N'Quần Ngố Bò', 1, N'Short jean, kaki ngố')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (8, N'Quần Jean', 1, N'Jean dài ống suông, slimfit')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (9, N'Giày Dép', 2, N'Sneaker, giày tây')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (10, N'Đồng Hồ', 2, N'Đồng hồ nam')
-GO
 INSERT [dbo].[DanhMuc] ([MaDanhMuc], [TenDanhMuc], [MaDanhMucCha], [MoTa]) VALUES (11, N'Thắt Lưng', 2, N'Dây nịt da bò')
-GO
 SET IDENTITY_INSERT [dbo].[DanhMuc] OFF
 GO
 SET IDENTITY_INSERT [dbo].[DonHang] ON 
-GO
+
 INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (1, 1, N'Nguyễn Văn Cư', N'a', N'0123456789', CAST(N'2025-12-16T13:57:46.410' AS DateTime), CAST(450000.00 AS Decimal(18, 2)), N'COD', N'Đã hủy', NULL)
-GO
 INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (2, 1, N'Nguyễn Văn C', N'Số nhà X, đường Y, ...', N'097654213', CAST(N'2025-12-18T15:37:50.500' AS DateTime), CAST(2250000.00 AS Decimal(18, 2)), N'COD', N'Đã hủy', NULL)
-GO
 INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (3, 1, N'Nguyễn Văn C', N'Số nhà X, đường Y, ...', N'097654213', CAST(N'2025-12-18T15:46:36.187' AS DateTime), CAST(1350000.00 AS Decimal(18, 2)), N'COD', N'Chờ xác nhận', NULL)
-GO
 INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (4, 1, N'Nguyễn Văn C', N'Số nhà X, đường Y, ...', N'097654213', CAST(N'2025-12-18T15:56:29.760' AS DateTime), CAST(2700000.00 AS Decimal(18, 2)), N'COD', N'Chờ xác nhận', NULL)
-GO
 INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (5, 1, N'Nguyễn Văn C', N'Số nhà X, đường Y, ...', N'097654213', CAST(N'2025-12-18T15:58:28.140' AS DateTime), CAST(16200000.00 AS Decimal(18, 2)), N'COD', N'Chờ xác nhận', NULL)
-GO
 INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (6, 1, N'Nguyễn Văn C', N'Số nhà X, đường Y, ...', N'097654213', CAST(N'2025-12-18T16:02:43.870' AS DateTime), CAST(1350000.00 AS Decimal(18, 2)), N'COD', N'Chờ xác nhận', NULL)
-GO
 INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (7, 1, N'Nguyễn Văn C', N'Số nhà X, đường Y, ...', N'097654213', CAST(N'2025-12-19T10:17:25.313' AS DateTime), CAST(976000.00 AS Decimal(18, 2)), N'COD', N'Hoàn thành', NULL)
-GO
 INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (8, 1, N'Nguyễn Văn C', N'Số nhà X, đường Y, ...', N'097654213', CAST(N'2025-12-19T10:26:50.080' AS DateTime), CAST(891000.00 AS Decimal(18, 2)), N'COD', N'Đã hủy', NULL)
-GO
 INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (9, 1, N'Nguyễn Văn C', N'Số nhà X, đường Y, ...', N'097654213', CAST(N'2025-12-19T10:27:50.143' AS DateTime), CAST(2596000.00 AS Decimal(18, 2)), N'COD', N'Hoàn thành', NULL)
-GO
+INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (16, 5, N'Phạm Văn Mạnh', N'adfassdfasdf', N'0987123543', CAST(N'2026-09-14T22:14:15.103' AS DateTime), CAST(870000.00 AS Decimal(18, 2)), N'COD', N'Đã hủy', NULL)
+INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (17, 5, N'Phạm Văn Mạnh', N'123123', N'09772321231', CAST(N'2026-09-14T22:14:42.837' AS DateTime), CAST(456000.00 AS Decimal(18, 2)), N'BANK', N'Hoàn thành', NULL)
+INSERT [dbo].[DonHang] ([MaDonHang], [MaNguoiDung], [HoTenNguoiNhan], [DiaChiGiaoHang], [SoDienThoaiGiaoHang], [NgayDatHang], [TongTien], [PhuongThucThanhToan], [TrangThai], [MaGiamGia]) VALUES (18, 6, N'Phạm Văn Mạnh', N'ádfasdf', N'343534656', CAST(N'2026-09-15T22:41:07.743' AS DateTime), CAST(531050.00 AS Decimal(18, 2)), N'COD', N'Hoàn thành', N'SALE50')
 SET IDENTITY_INSERT [dbo].[DonHang] OFF
 GO
 SET IDENTITY_INSERT [dbo].[GioHang] ON 
-GO
+
 INSERT [dbo].[GioHang] ([MaGioHang], [MaNguoiDung], [NgayCapNhatCuoi]) VALUES (1, 1, CAST(N'2025-12-16T13:57:04.900' AS DateTime))
-GO
 INSERT [dbo].[GioHang] ([MaGioHang], [MaNguoiDung], [NgayCapNhatCuoi]) VALUES (2, 3, CAST(N'2025-12-19T00:37:08.170' AS DateTime))
-GO
+INSERT [dbo].[GioHang] ([MaGioHang], [MaNguoiDung], [NgayCapNhatCuoi]) VALUES (3, 4, CAST(N'2025-12-24T18:48:20.187' AS DateTime))
+INSERT [dbo].[GioHang] ([MaGioHang], [MaNguoiDung], [NgayCapNhatCuoi]) VALUES (4, 5, CAST(N'2026-09-14T22:13:17.017' AS DateTime))
+INSERT [dbo].[GioHang] ([MaGioHang], [MaNguoiDung], [NgayCapNhatCuoi]) VALUES (5, 6, CAST(N'2026-09-15T22:40:15.423' AS DateTime))
+INSERT [dbo].[GioHang] ([MaGioHang], [MaNguoiDung], [NgayCapNhatCuoi]) VALUES (6, 7, CAST(N'2026-10-07T21:35:46.153' AS DateTime))
 SET IDENTITY_INSERT [dbo].[GioHang] OFF
 GO
 SET IDENTITY_INSERT [dbo].[KichCo] ON 
-GO
+
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (5, N'29')
-GO
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (6, N'30')
-GO
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (7, N'31')
-GO
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (8, N'32')
-GO
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (9, N'40')
-GO
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (10, N'41')
-GO
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (11, N'Freesize')
-GO
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (3, N'L')
-GO
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (2, N'M')
-GO
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (1, N'S')
-GO
 INSERT [dbo].[KichCo] ([MaKichCo], [TenKichCo]) VALUES (4, N'XL')
-GO
 SET IDENTITY_INSERT [dbo].[KichCo] OFF
 GO
 SET IDENTITY_INSERT [dbo].[MaGiamGia] ON 
-GO
-INSERT [dbo].[MaGiamGia] ([MaCoupon], [Code], [MoTa], [LoaiGiamGia], [GiaTri], [DonHangToiThieu], [NgayBatDau], [NgayKetThuc], [SoLuong]) VALUES (1, N'SALE50', N'Giảm giá 5% cho mọi sản phẩm', N'Percentage', CAST(5.00 AS Decimal(18, 2)), CAST(0.00 AS Decimal(18, 2)), CAST(N'2025-12-23T06:25:00.000' AS DateTime), CAST(N'2026-01-22T06:25:00.000' AS DateTime), 98)
-GO
+
+INSERT [dbo].[MaGiamGia] ([MaCoupon], [Code], [MoTa], [LoaiGiamGia], [GiaTri], [DonHangToiThieu], [NgayBatDau], [NgayKetThuc], [SoLuong]) VALUES (1, N'SALE50', N'Giảm giá 5% cho mọi sản phẩm', N'Percentage', CAST(5.00 AS Decimal(18, 2)), CAST(0.00 AS Decimal(18, 2)), CAST(N'2025-12-23T06:25:00.000' AS DateTime), CAST(N'2027-01-22T06:25:00.000' AS DateTime), 97)
 SET IDENTITY_INSERT [dbo].[MaGiamGia] OFF
 GO
 SET IDENTITY_INSERT [dbo].[MauSac] ON 
-GO
+
 INSERT [dbo].[MauSac] ([MaMauSac], [TenMauSac]) VALUES (1, N'Đen')
-GO
 INSERT [dbo].[MauSac] ([MaMauSac], [TenMauSac]) VALUES (5, N'Nâu')
-GO
 INSERT [dbo].[MauSac] ([MaMauSac], [TenMauSac]) VALUES (2, N'Trắng')
-GO
 INSERT [dbo].[MauSac] ([MaMauSac], [TenMauSac]) VALUES (4, N'Xám')
-GO
 INSERT [dbo].[MauSac] ([MaMauSac], [TenMauSac]) VALUES (6, N'Xanh Dương')
-GO
 INSERT [dbo].[MauSac] ([MaMauSac], [TenMauSac]) VALUES (7, N'Xanh Lá')
-GO
 INSERT [dbo].[MauSac] ([MaMauSac], [TenMauSac]) VALUES (3, N'Xanh Navy')
-GO
 SET IDENTITY_INSERT [dbo].[MauSac] OFF
 GO
 SET IDENTITY_INSERT [dbo].[NguoiDung] ON 
-GO
+
 INSERT [dbo].[NguoiDung] ([MaNguoiDung], [HoTen], [Email], [SoDienThoai], [MatKhau], [VaiTro], [TrangThai], [NgayDangKy]) VALUES (1, N'Nguyễn Văn Cư', N'nguyenvancu@gmail.com', N'0987654321', N'$2b$10$PpcipWRyL0gAE3WAZXvwq.Q4IBJKQj2MMKLf6fn20uYKOruLmYPkK', N'KhachHang', N'HoatDong', CAST(N'2025-12-16T13:57:04.897' AS DateTime))
-GO
 INSERT [dbo].[NguoiDung] ([MaNguoiDung], [HoTen], [Email], [SoDienThoai], [MatKhau], [VaiTro], [TrangThai], [NgayDangKy]) VALUES (2, N'Super Admin', N'admin@anhmen.store', N'0999999999', N'$2b$10$PpcipWRyL0gAE3WAZXvwq.Q4IBJKQj2MMKLf6fn20uYKOruLmYPkK', N'Admin', N'HoatDong', CAST(N'2025-12-18T15:06:34.637' AS DateTime))
-GO
 INSERT [dbo].[NguoiDung] ([MaNguoiDung], [HoTen], [Email], [SoDienThoai], [MatKhau], [VaiTro], [TrangThai], [NgayDangKy]) VALUES (3, N'Nguyễn Văn Cưu', N'cudragon2k5@gmail.com', N'0987654321', N'$2b$10$hy1vnEaONor38Xll.3tcGON2iwBLNs8eygVeV6IhNdf/xB.0NPKv6', N'KhachHang', N'HoatDong', CAST(N'2025-12-19T00:37:08.157' AS DateTime))
-GO
+INSERT [dbo].[NguoiDung] ([MaNguoiDung], [HoTen], [Email], [SoDienThoai], [MatKhau], [VaiTro], [TrangThai], [NgayDangKy]) VALUES (4, N'Nguyễn Văn Test', N'testuser@gmail.com', N'0987654321', N'$2b$10$f1kj3W1ANK0bwxVvjSv/IeqDodUaf7Y5pxcxez9EPYXj9IvYiersO', N'KhachHang', N'HoatDong', CAST(N'2025-12-24T18:48:20.177' AS DateTime))
+INSERT [dbo].[NguoiDung] ([MaNguoiDung], [HoTen], [Email], [SoDienThoai], [MatKhau], [VaiTro], [TrangThai], [NgayDangKy]) VALUES (5, N'Phạm Văn Mạnh', N'phamvanmanh@gmail.com', N'0987642512', N'$2b$10$ifbV94sOMZ53ANdeXIB7oe1Gk41Lnkpm/4eQ.Al4iv0BB9Iup0cem', N'KhachHang', N'HoatDong', CAST(N'2026-09-14T22:13:17.010' AS DateTime))
+INSERT [dbo].[NguoiDung] ([MaNguoiDung], [HoTen], [Email], [SoDienThoai], [MatKhau], [VaiTro], [TrangThai], [NgayDangKy]) VALUES (6, N'Phạm Văn Mạnh', N'phamvanmanh1@gmail.com', N'0912347723', N'$2b$10$cdHuhob9KFre7TE8pwJ4quO.0fY79KLhxa0HgpvYvhHbq6ZP.0Kii', N'KhachHang', N'HoatDong', CAST(N'2026-09-15T22:40:15.417' AS DateTime))
+INSERT [dbo].[NguoiDung] ([MaNguoiDung], [HoTen], [Email], [SoDienThoai], [MatKhau], [VaiTro], [TrangThai], [NgayDangKy]) VALUES (7, N'Nguyễn Văn Cư', N'cu.nguyen@gmail.com', N'0987654321', N'$2b$10$UXL7gwgR.Q4DrVxuZeKdZeZ3X36bu56vKdxz/yr7n2YuxE64CKW6W', N'KhachHang', N'HoatDong', CAST(N'2026-10-07T21:35:46.150' AS DateTime))
 SET IDENTITY_INSERT [dbo].[NguoiDung] OFF
 GO
 SET IDENTITY_INSERT [dbo].[SanPham] ON 
-GO
+
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (1, N'Áo Sơ Mi Oxford Tay Dài', N'Áo sơ mi chất liệu Oxford thoáng mát, form dáng hiện đại.', 4, N'Đang bán', CAST(N'2025-12-16T13:37:44.957' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (5, N'Áo Thun Nam Cotton 220GSM', N'Áo thun đẹp dành cho Nam', 5, N'Đang bán', CAST(N'2025-12-18T22:20:55.930' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (6, N'Áo Thun Training Hidden Graphic', N'Áo thun Training Hidden Graphic...', 5, N'Đang bán', CAST(N'2025-12-18T22:21:41.830' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (7, N'Áo Phông Regular GRP POWER BANGER', N'Áo phông....', 3, N'Đang bán', CAST(N'2025-12-18T22:22:29.237' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (8, N'Áo Phông Unisex Người Lớn Thêu Họa Tiết Cờ đỏ Sao Vàng', N'Áo phông cờ đỏ Sao Vàng...', 3, N'Đang bán', CAST(N'2025-12-18T22:23:21.623' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (9, N'Áo Sơ Mi Dài Tay Modal Essential', N'Áo sơ mi dài tayy', 4, N'Đang bán', CAST(N'2025-12-18T22:24:25.397' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (10, N'Áo Sơ Mi Nam Casual Kẻ Sọc', N'Áo sơ mi Nam kẻ sọcc', 4, N'Đang bán', CAST(N'2025-12-18T22:25:11.520' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (11, N'Đồng hồ Seiko 5 Sports SRPJ45K1', N'Đồng hồ Seikoo', 10, N'Đang bán', CAST(N'2025-12-18T22:25:56.830' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (12, N'Đồng hồ Titoni Impetus Ceramtech ZrO2', N'Đồng hồ Titoni', 10, N'Đang bán', CAST(N'2025-12-18T22:26:31.920' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (13, N'Dép Da Luca', N'Dép da lucaaa', 9, N'Đang bán', CAST(N'2025-12-18T22:27:17.100' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (14, N'Giày Nam Cao Cấp Da Thật LECOS – LG33', N'Giày nam cao cấp da thật', 9, N'Ngừng bán', CAST(N'2025-12-18T22:28:23.503' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (15, N'Quần Jeans Nam Basics dáng Straight', N'Quần Jeans dáng Straight', 8, N'Ngừng bán', CAST(N'2025-12-18T22:29:26.983' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (16, N'Giày Nam Cao Cấp Da Thật LECOS – LG33', N'Giày Nam Cao Cấp Da Thật LECOS – LG33', 9, N'Đang bán', CAST(N'2025-12-18T22:30:43.477' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (17, N'Quần Jeans Nam Copper Denim Straight', N'Quần Jeans Nam Copper Denim Straighttttttt', 8, N'Đang bán', CAST(N'2025-12-18T22:31:43.390' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (18, N'Quần Ngố Bò Nam Col Cơ Bản', N'Quần Ngố Bò Nam Col Cơ Bảnnnn', 7, N'Đang bán', CAST(N'2025-12-18T22:32:26.823' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (19, N'Quần Ngố Bò Nam Ống Đứng', N'Quần Ngố Bò Nam Ống Đứngggg', 7, N'Đang bán', CAST(N'2025-12-18T22:33:05.323' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (20, N'Thắt lưng nam AnhMen da bò Mill khoá gài bấm', N'Thắt lưng nam AnhMen da bò Mill khoá gài bấmmmm', 11, N'Đang bán', CAST(N'2025-12-18T22:34:07.283' AS DateTime))
-GO
 INSERT [dbo].[SanPham] ([MaSP], [TenSP], [MoTa], [MaDanhMuc], [TrangThai], [NgayTao]) VALUES (21, N'Thắt lưng nam AnhMen da bò Mill Lau khoá cài bấm giả đầu kim', N'Thắt lưng nam AnhMen da bò Mill Lau khoá cài bấm giả đầu kim', 11, N'Đang bán', CAST(N'2025-12-18T22:34:47.257' AS DateTime))
-GO
 SET IDENTITY_INSERT [dbo].[SanPham] OFF
 GO
 SET IDENTITY_INSERT [dbo].[SanPham_BienThe] ON 
-GO
+
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (1, 1, 3, 6, CAST(450000.00 AS Decimal(18, 2)), 50, N'asset/ao-so-mi-blue.avif')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (2, 1, 4, 6, CAST(450000.00 AS Decimal(18, 2)), 50, N'asset/ao-so-mi-blue.avif')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (3, 1, 3, 7, CAST(450000.00 AS Decimal(18, 2)), 47, N'asset/ao-so-mi-green.avif')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (4, 1, 4, 7, CAST(450000.00 AS Decimal(18, 2)), 50, N'asset/ao-so-mi-green.avif')
-GO
-INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (8, 5, 4, 5, CAST(559000.00 AS Decimal(18, 2)), 35, N'/asset/images-1766071255895-326488498.jpg,/asset/images-1766071255897-751760985.jpg,/asset/images-1766071255897-946812198.jpg')
-GO
+INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (8, 5, 4, 5, CAST(559000.00 AS Decimal(18, 2)), 34, N'/asset/images-1766071255895-326488498.jpg,/asset/images-1766071255897-751760985.jpg,/asset/images-1766071255897-946812198.jpg')
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (9, 6, 1, 6, CAST(469000.00 AS Decimal(18, 2)), 53, N'/asset/images-1766071301810-921956285.jpg,/asset/images-1766071301811-287305873.jpg,/asset/images-1766071301811-621186403.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (10, 7, 3, 1, CAST(499000.00 AS Decimal(18, 2)), 40, N'/asset/images-1766071349215-567706261.jpg,/asset/images-1766071349215-445795356.jpg,/asset/images-1766071349218-554245523.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (11, 8, 4, 2, CAST(488000.00 AS Decimal(18, 2)), 43, N'/asset/images-1766071401605-605585145.jpg,/asset/images-1766071401605-678117482.jpg,/asset/images-1766071401606-34835725.jpg')
-GO
-INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (12, 9, 1, 4, CAST(456000.00 AS Decimal(18, 2)), 45, N'/asset/images-1766071465371-924310838.jpg')
-GO
+INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (12, 9, 1, 4, CAST(456000.00 AS Decimal(18, 2)), 44, N'/asset/images-1766071465371-924310838.jpg')
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (13, 9, 4, 4, CAST(465000.00 AS Decimal(18, 2)), 64, N'/asset/images-1766071465378-659994757.jpg,/asset/images-1766071465378-999905793.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (14, 10, 4, 3, CAST(435000.00 AS Decimal(18, 2)), 24, N'/asset/images-1766071511501-199607896.jpg,/asset/images-1766071511502-644876410.jpg,/asset/images-1766071511502-513419280.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (15, 11, 11, 2, CAST(5499000.00 AS Decimal(18, 2)), 25, N'/asset/images-1766071556808-314901646.jpg,/asset/images-1766071556808-255930254.jpg,/asset/images-1766071556811-870018579.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (16, 12, 11, 6, CAST(119000000.00 AS Decimal(18, 2)), 14, N'/asset/images-1766071591900-733475464.jpg,/asset/images-1766071591900-36757043.jpg,/asset/images-1766071591901-80785829.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (17, 13, 8, 1, CAST(199000.00 AS Decimal(18, 2)), 42, N'/asset/images-1766071637081-451005272.jpg,/asset/images-1766071637081-542521706.jpg,/asset/images-1766071637081-943425182.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (18, 14, 10, 2, CAST(2989000.00 AS Decimal(18, 2)), 13, N'/asset/images-1766071703471-818687161.jpg,/asset/images-1766071703472-475240988.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (19, 14, 9, 1, CAST(2999000.00 AS Decimal(18, 2)), 16, N'/asset/images-1766071703480-648779160.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (20, 15, 2, 3, CAST(599000.00 AS Decimal(18, 2)), 31, N'/asset/images-1766071766957-32375675.jpg,/asset/images-1766071766957-967596811.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (21, 15, 3, 3, CAST(579000.00 AS Decimal(18, 2)), 27, N'/asset/images-1766071766966-817907117.jpg,/asset/images-1766071766966-344643890.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (22, 16, 9, 2, CAST(2899000.00 AS Decimal(18, 2)), 36, N'/asset/images-1766071843451-473474853.jpg,/asset/images-1766071843452-491110487.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (23, 16, 10, 2, CAST(2999000.00 AS Decimal(18, 2)), 34, N'/asset/images-1766071843459-357017681.jpg,/asset/images-1766071843461-187882434.jpg,/asset/images-1766071843461-555895435.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (24, 17, 2, 5, CAST(789000.00 AS Decimal(18, 2)), 32, N'/asset/images-1766071903350-375573977.jpg,/asset/images-1766071903351-225411635.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (25, 17, 3, 1, CAST(819000.00 AS Decimal(18, 2)), 30, N'/asset/images-1766071903360-432219412.jpg,/asset/images-1766071903360-897402012.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (26, 17, 4, 1, CAST(759000.00 AS Decimal(18, 2)), 31, N'/asset/images-1766071903368-965409933.jpg,/asset/images-1766071903368-991429321.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (27, 18, 4, 6, CAST(289000.00 AS Decimal(18, 2)), 26, N'/asset/images-1766071946779-978865616.jpg,/asset/images-1766071946780-891354905.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (28, 18, 3, 6, CAST(299000.00 AS Decimal(18, 2)), 32, N'/asset/images-1766071946789-378194272.jpg,/asset/images-1766071946790-9050909.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (29, 19, 1, 1, CAST(269000.00 AS Decimal(18, 2)), 23, N'/asset/images-1766071985295-480400812.jpg,/asset/images-1766071985296-637544615.jpg,/asset/images-1766071985296-599627167.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (30, 19, 2, 1, CAST(279000.00 AS Decimal(18, 2)), 42, N'/asset/images-1766071985306-472882064.jpg,/asset/images-1766071985307-287951071.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (31, 20, 11, 5, CAST(799000.00 AS Decimal(18, 2)), 31, N'/asset/images-1766072047266-980383252.jpg,/asset/images-1766072047266-111967646.jpg,/asset/images-1766072047268-207097986.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (32, 21, 11, 5, CAST(899000.00 AS Decimal(18, 2)), 43, N'/asset/images-1766072087237-740054915.jpg,/asset/images-1766072087237-721641086.jpg,/asset/images-1766072087238-935169806.jpg')
-GO
 INSERT [dbo].[SanPham_BienThe] ([MaBienThe], [MaSP], [MaKichCo], [MaMauSac], [Gia], [SoLuongTon], [HinhAnh]) VALUES (33, 19, 3, 1, CAST(289000.00 AS Decimal(18, 2)), 45, N'/asset/images-1766074991492-95467527.jpg,/asset/images-1766074991493-556796175.jpg')
-GO
 SET IDENTITY_INSERT [dbo].[SanPham_BienThe] OFF
 GO
 SET IDENTITY_INSERT [dbo].[SoDiaChi] ON 
-GO
+
 INSERT [dbo].[SoDiaChi] ([MaDiaChi], [MaNguoiDung], [HoTenNguoiNhan], [SoDienThoai], [DiaChiChiTiet], [LaMacDinh]) VALUES (1, 1, N'Nguyễn Văn C', N'097654213', N'Số nhà X, đường Y, ...', 1)
-GO
 SET IDENTITY_INSERT [dbo].[SoDiaChi] OFF
 GO
 SET ANSI_PADDING ON
 GO
-/****** Object:  Index [UQ__BaiViet__EE3CD4C8B7407C6F]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Index [UQ__BaiViet__EE3CD4C8B7407C6F]    Script Date: 10/8/2026 10:11:24 PM ******/
 ALTER TABLE [dbo].[BaiViet] ADD UNIQUE NONCLUSTERED 
 (
 	[URL_SEO] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
-/****** Object:  Index [UQ__GioHang__C539D763B7D9DB45]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Index [UQ__GioHang__C539D763B7D9DB45]    Script Date: 10/8/2026 10:11:24 PM ******/
 ALTER TABLE [dbo].[GioHang] ADD UNIQUE NONCLUSTERED 
 (
 	[MaNguoiDung] ASC
@@ -611,7 +514,7 @@ ALTER TABLE [dbo].[GioHang] ADD UNIQUE NONCLUSTERED
 GO
 SET ANSI_PADDING ON
 GO
-/****** Object:  Index [UQ__KichCo__01CD3C21DDF38187]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Index [UQ__KichCo__01CD3C21DDF38187]    Script Date: 10/8/2026 10:11:24 PM ******/
 ALTER TABLE [dbo].[KichCo] ADD UNIQUE NONCLUSTERED 
 (
 	[TenKichCo] ASC
@@ -619,7 +522,7 @@ ALTER TABLE [dbo].[KichCo] ADD UNIQUE NONCLUSTERED
 GO
 SET ANSI_PADDING ON
 GO
-/****** Object:  Index [UQ__MaGiamGi__A25C5AA792477B6A]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Index [UQ__MaGiamGi__A25C5AA792477B6A]    Script Date: 10/8/2026 10:11:24 PM ******/
 ALTER TABLE [dbo].[MaGiamGia] ADD UNIQUE NONCLUSTERED 
 (
 	[Code] ASC
@@ -627,7 +530,7 @@ ALTER TABLE [dbo].[MaGiamGia] ADD UNIQUE NONCLUSTERED
 GO
 SET ANSI_PADDING ON
 GO
-/****** Object:  Index [UQ__MauSac__23D77400E1ABD426]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Index [UQ__MauSac__23D77400E1ABD426]    Script Date: 10/8/2026 10:11:24 PM ******/
 ALTER TABLE [dbo].[MauSac] ADD UNIQUE NONCLUSTERED 
 (
 	[TenMauSac] ASC
@@ -635,7 +538,7 @@ ALTER TABLE [dbo].[MauSac] ADD UNIQUE NONCLUSTERED
 GO
 SET ANSI_PADDING ON
 GO
-/****** Object:  Index [UQ__NguoiDun__A9D10534C8F09E9D]    Script Date: 12/23/2025 6:54:20 PM ******/
+/****** Object:  Index [UQ__NguoiDun__A9D10534C8F09E9D]    Script Date: 10/8/2026 10:11:24 PM ******/
 ALTER TABLE [dbo].[NguoiDung] ADD UNIQUE NONCLUSTERED 
 (
 	[Email] ASC
@@ -647,7 +550,7 @@ ALTER TABLE [dbo].[DanhGia] ADD  DEFAULT (getdate()) FOR [NgayDanhGia]
 GO
 ALTER TABLE [dbo].[DonHang] ADD  DEFAULT (getdate()) FOR [NgayDatHang]
 GO
-ALTER TABLE [dbo].[DonHang] ADD  DEFAULT (N'Chờ xác nhận') FOR [TrangThai]
+ALTER TABLE [dbo].[DonHang] ADD  DEFAULT (N'Chá»  xÃ¡c nháº­n') FOR [TrangThai]
 GO
 ALTER TABLE [dbo].[GioHang] ADD  DEFAULT (getdate()) FOR [NgayCapNhatCuoi]
 GO
@@ -659,7 +562,7 @@ ALTER TABLE [dbo].[NguoiDung] ADD  DEFAULT ('HoatDong') FOR [TrangThai]
 GO
 ALTER TABLE [dbo].[NguoiDung] ADD  DEFAULT (getdate()) FOR [NgayDangKy]
 GO
-ALTER TABLE [dbo].[SanPham] ADD  DEFAULT (N'Đang bán') FOR [TrangThai]
+ALTER TABLE [dbo].[SanPham] ADD  DEFAULT (N'Ä ang bÃ¡n') FOR [TrangThai]
 GO
 ALTER TABLE [dbo].[SanPham] ADD  DEFAULT (getdate()) FOR [NgayTao]
 GO

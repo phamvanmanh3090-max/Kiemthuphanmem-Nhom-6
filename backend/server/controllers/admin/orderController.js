@@ -1,6 +1,29 @@
+/**
+ * ==============================================================
+ * ADMIN ORDER CONTROLLER - Quản lý đơn hàng (Admin)
+ * ==============================================================
+ * Chức năng:
+ * 1. Xem danh sách tất cả đơn hàng (của mọi khách hàng)
+ * 2. Cập nhật trạng thái đơn hàng:
+ *    - "Chờ xác nhận" → "Chuẩn bị hàng" → "Đang giao" → "Hoàn thành"
+ *    - Hoặc: "Đã hủy" (khi khách hủy)
+ * 
+ * Yêu cầu: Chỉ admin mới truy cập được (adminMiddleware)
+ */
 const { connectDB, sql } = require('../../config/dbConfig');
 
-// GET /api/admin/orders
+/**
+ * API 1: Lấy danh sách tất cả đơn hàng (Admin)
+ * @route GET /api/admin/orders
+ * @middleware adminMiddleware
+ * @returns Array<Order> - Danh sách đơn hàng của tất cả khách hàng
+ * 
+ * Thông tin trả về:
+ * - Thông tin đơn hàng: Mã, ngày, trạng thái, tổng tiền, địa chỉ...
+ * - Tên khách hàng (JOIN với bảng NguoiDung)
+ * - Mã giảm giá (nếu có)
+ * - Sắp xếp: Mới nhất trước (ORDER BY NgayDatHang DESC)
+ */
 exports.getOrders = async (req, res) => {
     try {
         const pool = await connectDB();
@@ -30,7 +53,24 @@ exports.getOrders = async (req, res) => {
     }
 };
 
-// PUT /api/admin/orders/:id
+/**
+ * API 2: Cập nhật trạng thái đơn hàng
+ * @route PUT /api/admin/orders/:id
+ * @param id - Mã đơn hàng
+ * @body { TrangThai } - Trạng thái mới
+ * @returns { message: 'Cập nhật trạng thái đơn hàng thành công' }
+ * 
+ * Các trạng thái hợp lệ:
+ * - "Chờ xác nhận"
+ * - "Chuẩn bị hàng"
+ * - "Đang giao"
+ * - "Hoàn thành"
+ * - "Đã hủy"
+ * 
+ * LƯU Ý:
+ * - Sử dụng COLLATE Vietnamese_CI_AS cho tiếng Việt
+ * - Admin có thể thay đổi trạng thái tùy ý (khác với user chỉ hủy được)
+ */
 exports.updateOrderStatus = async (req, res) => {
     const { id } = req.params;
     const { TrangThai } = req.body || {};

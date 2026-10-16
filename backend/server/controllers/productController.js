@@ -1,16 +1,36 @@
 // backend/server/controllers/productController.js
+// File này chứa các API xử lý nghiệp vụ liên quan đến PRODUCT (Sản phẩm)
+
 const { connectDB, sql } = require('../config/dbConfig');
 
-// API 1: Lấy danh sách sản phẩm (Có Filter, Search & Sort)
+/**
+ * API 1: Lấy danh sách sản phẩm có phân trang, tìm kiếm và lọc
+ * 
+ * Mục đích: Hiển thị danh sách sản phẩm trên trang chủ và trang tìm kiếm
+ * 
+ * Query Parameters:
+ * - category: Lọc theo danh mục (bao gồm cả danh mục con)
+ * - keyword: Tìm kiếm theo tên sản phẩm
+ * - sort: Sắp xếp (price_asc, price_desc, oldest, hoặc mặc định mới nhất)
+ * - minPrice: Giá tối thiểu
+ * - maxPrice: Giá tối đa
+ * 
+ * Return: Danh sách sản phẩm với ảnh đại diện và giá hiển thị
+ */
 exports.getProducts = async (req, res) => {
     try {
         console.log('🔍 getProducts called with params:', req.query);
+        
+        // Kết nối database
         const pool = await connectDB();
+        
+        // Lấy các tham số lọc từ query string
         const { category, keyword, sort, minPrice, maxPrice } = req.query; 
 
         const request = pool.request();
 
-        // Query cơ bản
+        // Query SQL cơ bản để lấy sản phẩm
+        // Sử dụng OUTER APPLY để lấy biến thể đại diện (biến thể có giá thấp nhất)
         let query = `
             SELECT 
                 sp.MaSP, sp.TenSP, sp.TrangThai, sp.MaDanhMuc,
@@ -35,15 +55,17 @@ exports.getProducts = async (req, res) => {
             WHERE sp.TrangThai = N'Đang bán'
         `;
 
-        // --- XỬ LÝ ĐIỀU KIỆN ---
+        // ===== XỬ LÝ CÁC ĐIỀU KIỆN LỌC =====
         
-        // 1. Tìm kiếm từ khóa
+        // Điều kiện 1: Tìm kiếm theo từ khóa (tên sản phẩm)
+        // Sử dụng LIKE %keyword% để tìm kiếm gần đúng
         if (keyword) {
             query += ` AND sp.TenSP LIKE @Keyword`;
             request.input('Keyword', sql.NVarChar, `%${keyword}%`);
         }
 
-        // 2. Lọc danh mục (bao gồm cả danh mục con)
+        // Điều kiện 2: Lọc theo danh mục
+        // Quan trọng: Bao gồm cả sản phẩm thuộc danh mục con (sử dụng EXISTS subquery)
         if (category) {
             console.log(`🔍 Filtering by category: ${category}`);
             query += ` AND (sp.MaDanhMuc = @Category OR EXISTS (
@@ -54,17 +76,20 @@ exports.getProducts = async (req, res) => {
             request.input('Category', sql.Int, category);
         }
 
-        // 3. Lọc khoảng giá [MỚI]
+        // Điều kiện 3: Lọc theo khoảng giá
+        // MinPrice: Giá tối thiểu
         if (minPrice) {
             query += ` AND bt_dai_dien.Gia >= @MinPrice`;
             request.input('MinPrice', sql.Decimal, minPrice);
         }
+        // MaxPrice: Giá tối đa
         if (maxPrice) {
             query += ` AND bt_dai_dien.Gia <= @MaxPrice`;
             request.input('MaxPrice', sql.Decimal, maxPrice);
         }
 
-        // --- XỬ LÝ SẮP XẾP [MỚI] ---
+        // ===== XỬ LÝ SẮP XẾP =====
+        // Cho phép người dùng sắp xếp theo giá hoặc ngày tạo
         switch (sort) {
             case 'price_asc': // Giá tăng dần
                 query += ` ORDER BY bt_dai_dien.Gia ASC`;
@@ -80,10 +105,11 @@ exports.getProducts = async (req, res) => {
                 break;
         }
 
+        // Thực thi query và lấy kết quả
         const result = await request.query(query);
         console.log(`📦 Found ${result.recordset.length} products for query:`, { category, keyword, sort, minPrice, maxPrice });
         
-        // Debug: Log chi tiết sản phẩm khi filter theo category
+        // Log debug: Hiển thị danh sách sản phẩm khi lọc theo danh mục
         if (category && result.recordset.length > 0) {
             console.log(`📋 Products in category ${category}:`, result.recordset.map(p => ({
                 id: p.MaSP,
@@ -101,13 +127,24 @@ exports.getProducts = async (req, res) => {
     }
 };
 
-// API 2: Lấy chi tiết sản phẩm (Header + Variants)
+/**
+ * API 2: Lấy chi tiết sản phẩm
+ * 
+ * Mục đích: Hiển thị trang chi tiết sản phẩm với đầy đủ thông tin và các biến thể
+ * 
+ * Params: id - Mã sản phẩm (MaSP)
+ * 
+ * Return: 
+ * - Thông tin sản phẩm (tên, mô tả, danh mục...)
+ * - Danh sách biến thể (màu sắc, kích cỡ, giá, tồn kho, ảnh)
+ */
 exports.getProductDetail = async (req, res) => {
     try {
         const { id } = req.params;
         const pool = await connectDB();
 
-        // 1. Lấy thông tin chung (Header)
+        // Bước 1: Lấy thông tin tổng quát của sản phẩm (header)
+        // Bao gồm: Tên, mô tả, trạng thái, tên danh mục
         const spQuery = await pool.request()
             .input('MaSP', sql.Int, id)
             .query(`
@@ -123,7 +160,9 @@ exports.getProductDetail = async (req, res) => {
 
         const productInfo = spQuery.recordset[0];
 
-        // 2. Lấy danh sách biến thể (Detail)
+        // Bước 2: Lấy danh sách tất cả biến thể của sản phẩm
+        // Mỗi biến thể = 1 sự kết hợp của Màu sắc + Kích cỡ
+        // VD: Áo màu Đỏ size M, Áo màu Đỏ size L...
         const btQuery = await pool.request()
             .input('MaSP', sql.Int, id)
             .query(`
@@ -153,7 +192,18 @@ exports.getProductDetail = async (req, res) => {
     }
 };
 
-// API 3: Master Data (Dữ liệu nền cho bộ lọc) [QUAN TRỌNG: Đây là hàm bị thiếu gây lỗi]
+/**
+ * API 3: Lấy Master Data (Dữ liệu tham chiếu)
+ * 
+ * Mục đích: Cung cấp dữ liệu cho dropdown/filter trên frontend
+ * 
+ * Return:
+ * - categories: Danh sách tất cả danh mục sản phẩm
+ * - colors: Danh sách màu sắc có sẵn
+ * - sizes: Danh sách kích cỡ có sẵn
+ * 
+ * Dùng cho: Bộ lọc sản phẩm, form thêm/sửa sản phẩm (admin)
+ */
 exports.getMasterData = async (req, res) => {
     try {
         const pool = await connectDB();
@@ -170,7 +220,18 @@ exports.getMasterData = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
-// API 4: Lấy chi tiết danh sách biến thể (Dùng cho Giỏ hàng Guest)
+
+/**
+ * API 4: Lấy chi tiết nhiều biến thể theo danh sách ID
+ * 
+ * Mục đích: Dùng cho giỏ hàng Guest (chưa đăng nhập)
+ * Khi chưa đăng nhập, giỏ hàng lưu trong localStorage của browser
+ * API này lấy thông tin chi tiết của các biến thể để hiển thị
+ * 
+ * Body: { ids: [1, 2, 3, ...] } - Mảng các MaBienThe
+ * 
+ * Return: Thông tin chi tiết các biến thể (giá, tên, ảnh, tồn kho...)
+ */
 exports.getVariantsByIds = async (req, res) => {
     try {
         const { ids } = req.body; 
@@ -179,7 +240,11 @@ exports.getVariantsByIds = async (req, res) => {
         const pool = await connectDB();
         const request = pool.request();
 
+        // Tạo danh sách tham số động cho mệnh đề IN (...)
+        // Ví dụ: ids = [1, 2, 3] => params = "@id0, @id1, @id2"
         const params = ids.map((id, index) => `@id${index}`).join(',');
+        
+        // Gán giá trị cho từng tham số để tránh SQL Injection
         ids.forEach((id, index) => request.input(`id${index}`, sql.Int, id));
 
         const query = `
@@ -201,7 +266,13 @@ exports.getVariantsByIds = async (req, res) => {
     }
 };
 
-// API: Lấy danh mục sản phẩm
+/**
+ * API 5: Lấy danh sách danh mục sản phẩm
+ * 
+ * Mục đích: Hiển thị menu danh mục trên trang chủ và trang tìm kiếm
+ * 
+ * Return: Danh sách tất cả danh mục (bao gồm cả danh mục cha và con)
+ */
 exports.getCategories = async (req, res) => {
     try {
         const pool = await connectDB();
@@ -213,17 +284,36 @@ exports.getCategories = async (req, res) => {
     }
 };
 
-// API: Tạo sản phẩm mới (Admin)
+/**
+ * API 6 (ADMIN): Tạo sản phẩm mới
+ * 
+ * Quyền truy cập: Chỉ Admin
+ * 
+ * Mục đích: Thêm sản phẩm mới vào hệ thống
+ * 
+ * Body:
+ * - tenSP: Tên sản phẩm (bắt buộc)
+ * - moTa: Mô tả sản phẩm
+ * - maDanhMuc: Mã danh mục (bắt buộc)
+ * - trangThai: Trạng thái (Đang bán / Ngừng bán)
+ * - bienThe: Mảng các biến thể [{ maMauSac, maKichCo, gia, soLuongTon, hinhAnh }]
+ * 
+ * Lưu ý: Mỗi biến thể phải là sự kết hợp duy nhất của Màu + Size (không được trùng lặp)
+ * 
+ * Return: { message, MaSP } - Mã sản phẩm vừa tạo
+ */
 exports.createProductAdmin = async (req, res) => {
     try {
         const { tenSP, moTa, maDanhMuc, trangThai, bienThe } = req.body;
         
-        // Validate input
+        // Bước 1: Validation các trường bắt buộc
         if (!tenSP || !maDanhMuc) {
             return res.status(400).json({ message: 'Tên sản phẩm và danh mục là bắt buộc' });
         }
 
-        // Validation: Kiểm tra trùng lặp biến thể (Màu + Size)
+        // Bước 2: Kiểm tra trùng lặp biến thể
+        // Mỗi biến thể phải là sự kết hợp duy nhất của (Màu + Size)
+        // Sử dụng Set để kiểm tra trùng lặp nhanh
         if (bienThe && Array.isArray(bienThe)) {
             const variantKeys = new Set();
             for (const bt of bienThe) {
@@ -241,10 +331,12 @@ exports.createProductAdmin = async (req, res) => {
         const pool = await connectDB();
         const transaction = pool.transaction();
         
+        // Bắt đầu transaction để đảm bảo tính toàn vẹn dữ liệu
+        // Nếu có lỗi xảy ra, tất cả thao tác sẽ được rollback
         await transaction.begin();
         
         try {
-            // 1. Tạo sản phẩm mới
+            // Bước 3: Tạo sản phẩm mới và lấy MaSP vừa insert
             const productResult = await transaction.request()
                 .input('TenSP', sql.NVarChar, tenSP)
                 .input('MoTa', sql.NVarChar, moTa || '')
@@ -258,7 +350,8 @@ exports.createProductAdmin = async (req, res) => {
             
             const maSP = productResult.recordset[0].MaSP;
             
-            // 2. Tạo các biến thể (nếu có)
+            // Bước 4: Tạo các biến thể cho sản phẩm (nếu có)
+            // Mỗi biến thể là một dòng trong bảng SanPham_BienThe
             if (bienThe && Array.isArray(bienThe) && bienThe.length > 0) {
                 for (const bt of bienThe) {
                     await transaction.request()
@@ -289,7 +382,19 @@ exports.createProductAdmin = async (req, res) => {
     }
 };
 
-// API: Lấy danh sách tất cả sản phẩm cho admin (bao gồm cả đang bán và ngừng bán)
+/**
+ * API 7 (ADMIN): Lấy tất cả sản phẩm (kể cả ngừng bán)
+ * 
+ * Quyền truy cập: Chỉ Admin
+ * 
+ * Mục đích: Hiển thị danh sách sản phẩm để quản lý
+ * 
+ * Khác biệt với getProducts:
+ * - Lấy cả sản phẩm "Ngừng bán"
+ * - Hiển thị thêm thông tin thống kê (số biến thể, giá thấp/cao nhất, tồn kho)
+ * 
+ * Return: Danh sách sản phẩm với thông tin tổng hợp
+ */
 exports.getAllProductsAdmin = async (req, res) => {
     try {
         const pool = await connectDB();

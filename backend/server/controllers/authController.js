@@ -1,31 +1,74 @@
+/**
+ * AUTH CONTROLLER - Xử lý XÁC THỰC & ĐĂNG NHẬP
+ * 
+ * File này quản lý toàn bộ chức năng liên quan đến authentication:
+ * - Đăng ký tài khoản mới
+ * - Đăng nhập và tạo JWT token
+ * - Quên mật khẩu (gửi OTP qua email)
+ * - Đặt lại mật khẩu
+ * 
+ * Bảo mật:
+ * - Mật khẩu được mã hóa bằng bcrypt (10 rounds)
+ * - JWT token có thời gian sống 1 ngày
+ * - Validation chặt chẽ ở mọi bước
+ */
+
 const { connectDB, sql } = require('../config/dbConfig');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 
-
-
-// API: ĐĂNG KÝ
+/**
+ * API 1: Đăng ký tài khoản mới
+ * 
+ * Quyền truy cập: Public (không cần đăng nhập)
+ * 
+ * Mục đích: Tạo tài khoản khách hàng mới
+ * 
+ * Body:
+ * - HoTen: Họ tên (bắt buộc)
+ * - Email: Email (bắt buộc, duy nhất)
+ * - SoDienThoai: Số điện thoại 10 số (bắt buộc)
+ * - MatKhau: Mật khẩu (bắt buộc, ít nhất 8 ký tự, bao gồm hoa, thường, số, ký tự đặc biệt)
+ * - ConfirmMatKhau: Xác nhận mật khẩu (bắt buộc, phải khớp với MatKhau)
+ * 
+ * Quy trình:
+ * 1. Validation các trường đầu vào
+ * 2. Kiểm tra email đã tồn tại chưa
+ * 3. Mã hóa mật khẩu bằng bcrypt
+ * 4. Tạo user mới trong database
+ * 5. Tự động tạo giỏ hàng cho user
+ * 
+ * Return: { message, userId }
+ */
 exports.register = async (req, res) => {
     const { HoTen, Email, SoDienThoai, MatKhau, ConfirmMatKhau } = req.body;
 
     try {
-        // 1. Validation cơ bản
+        // ===== BƯỚC 1: VALIDATION CÁC TRƯờNG BẮT BUỘC =====
         if (!HoTen || !Email || !SoDienThoai || !MatKhau) {
             return res.status(400).json({ message: 'Vui lòng điền đầy đủ thông tin!' });
         }
-        // SoDienThoai chỉ chứa số và có độ dài hợp lệ
+        
+        // Kiểm tra số điện thoại: Chỉ chứa số và đúng 10 ký tự
         const phoneRegex = /^[0-9]{10}$/;
         if (!phoneRegex.test(SoDienThoai)) {
             return res.status(400).json({ message: 'Số điện thoại không hợp lệ!' });
         }
-        // 2. Kiểm tra định dạng Email
+        
+        // ===== BƯỚC 2: KIỂM TRA ĐỊNH DẠNG EMAIL =====
+        // Format chuẩn: ten@domain.com
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(Email)) {
             return res.status(400).json({ message: 'Email không đúng định dạng (name@example.com)!' });
         }
 
-        // 3. Kiểm tra độ mạnh mật khẩu (>=8 ký tự, hoa, thường, số, ký tự đặc biệt)
+        // ===== BƯỚC 3: KIỂM TRA ĐỘ MẠNH MẬT KHẨU =====
+        // Yêu cầu: Ít nhất 8 ký tự, bao gồm:
+        // - Chữ thường (a-z)
+        // - Chữ hoa (A-Z)
+        // - Số (0-9)
+        // - Ký tự đặc biệt (@$!%*?&)
         const passRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
         if (!passRegex.test(MatKhau)) {
             return res.status(400).json({ 
@@ -33,17 +76,20 @@ exports.register = async (req, res) => {
             });
         }
 
-        // 4. Kiểm tra khớp mật khẩu
+        // ===== BƯỚC 4: KIỂM TRA MẬT KHẨU KHớP NHAU =====
         if (MatKhau !== ConfirmMatKhau) {
             return res.status(400).json({ message: 'Mật khẩu xác nhận không khớp!' });
         }
 
+        // Kết nối database và bắt đầu transaction
+        // Transaction đảm bảo nếu có lỗi, tất cả thay đổi sẽ rollback
         const pool = await connectDB();
         const transaction = new sql.Transaction(pool);
 
         await transaction.begin();
 
-        // 5. Kiểm tra Email tồn tại
+        // ===== BƯỚC 5: KIỂM TRA EMAIL ĐÃ TỔN TẠI CHƯA =====
+        // Mỗi email chỉ được đăng ký 1 lần
         const checkRequest = new sql.Request(transaction);
         checkRequest.input('Email', sql.VarChar, Email);
         const checkResult = await checkRequest.query('SELECT * FROM NguoiDung WHERE Email = @Email');
@@ -52,11 +98,14 @@ exports.register = async (req, res) => {
             throw new Error('Email đã tồn tại trong hệ thống!');
         }
 
-        // 6. Hash mật khẩu
+        // ===== BƯỚC 6: MÃ HÓA MẬT KHẨU =====
+        // Sử dụng bcrypt với 10 rounds (cân bằng giữa bảo mật và tốc độ)
+        // Không bao giờ lưu mật khẩu plain text vào database!
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(MatKhau, salt);
 
-        // 7. Insert người dùng
+        // ===== BƯỚC 7: TẠO NGƯỜI DÙNG MỚI =====
+        // Insert vào bảng NguoiDung và lấy MaNguoiDung vừa tạo
         const insertUserReq = new sql.Request(transaction);
         insertUserReq.input('HoTen', sql.NVarChar, HoTen)
                      .input('Email', sql.VarChar, Email)
@@ -85,16 +134,39 @@ exports.register = async (req, res) => {
     }
 };
 
-// API: ĐĂNG NHẬP
+/**
+ * API 2: Đăng nhập
+ * 
+ * Quyền truy cập: Public
+ * 
+ * Mục đích: Xác thực tài khoản và tạo JWT token
+ * 
+ * Body:
+ * - Email: Email đăng ký (bắt buộc)
+ * - MatKhau: Mật khẩu (bắt buộc)
+ * 
+ * Quy trình:
+ * 1. Validation đầu vào
+ * 2. Tìm user theo email
+ * 3. So sánh mật khẩu với hash trong DB (sử dụng bcrypt.compare)
+ * 4. Tạo JWT token chứa { id, role }
+ * 
+ * Return: 
+ * - token: JWT token (expires in 1 day)
+ * - user: { id, name, role }
+ * 
+ * Lưu ý: Token này sẽ được gửi kèm trong header Authorization của các request tiếp theo
+ */
 exports.login = async (req, res) => {
     const { Email, MatKhau } = req.body;
 
     try {
-        // Validation đầu vào
+        // ===== BƯỚC 1: VALIDATION ĐẦU VÀO =====
         if (!Email || !MatKhau) {
             return res.status(400).json({ message: 'Vui lòng nhập đầy đủ Email và Mật khẩu!' });
         }
 
+        // Kiểm tra format email
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(Email)) {
             return res.status(400).json({ message: 'Email không đúng định dạng!' });
@@ -104,14 +176,21 @@ exports.login = async (req, res) => {
         const request = pool.request();
         request.input('Email', sql.VarChar, Email);
         
+        // ===== BƯỚC 2: TÌM USER THEO EMAIL =====
         const result = await request.query('SELECT * FROM NguoiDung WHERE Email = @Email');
         const user = result.recordset[0];
 
+        // Không tìm thấy user -> Trả thông báo mơ hồ (không tiết lộ liệu email có tồn tại hay không)
         if (!user) return res.status(400).json({ message: 'Email hoặc mật khẩu không đúng' });
 
+        // ===== BƯỚC 3: SO SÁNH MẬT KHẨU =====
+        // Sử dụng bcrypt.compare để so sánh password với hash trong DB
         const isMatch = await bcrypt.compare(MatKhau, user.MatKhau);
         if (!isMatch) return res.status(400).json({ message: 'Email hoặc mật khẩu không đúng' });
 
+        // ===== BƯỚC 4: TẠO JWT TOKEN =====
+        // Token chứa thông tin: { id: MaNguoiDung, role: VaiTro }
+        // Hết hạn sau 1 ngày
         const token = jwt.sign(
             { id: user.MaNguoiDung, role: user.VaiTro },
             process.env.JWT_SECRET,
@@ -132,8 +211,11 @@ exports.login = async (req, res) => {
     }
 };
 
-
-// Cấu hình email transporter
+// ===== CẤU HÌNH EMAIL SERVICE =====
+// Sử dụng Gmail SMTP để gửi OTP quên mật khẩu
+// Cần cấu hình trong file .env:
+// - EMAIL_USER: Địa chỉ Gmail
+// - EMAIL_PASS: App Password (không phải mật khẩu thường)
 let emailTransporter;
 try {
     emailTransporter = nodemailer.createTransport({
@@ -147,7 +229,10 @@ try {
     console.warn('⚠️ Email service not configured. OTP will be logged to console only.');
     emailTransporter = null;
 }
-// Store OTP tạm thời (production nên dùng Redis)
+
+// Lưu trữ OTP tạm thời trong memory
+// Lưu ý: Trong production nên dùng Redis thay vì Map
+// Map structure: email => { otp, userId, expires }
 const otpStorage = new Map();
 
 // API: Gửi OTP quên mật khẩu

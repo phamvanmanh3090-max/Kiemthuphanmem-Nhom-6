@@ -1,6 +1,39 @@
+/**
+ * ==============================================================
+ * ADMIN COUPON CONTROLLER - Quản lý mã giảm giá (Admin)
+ * ==============================================================
+ * Chức năng CRUD:
+ * 1. Lấy danh sách mã giảm giá (getAllCoupons)
+ * 2. Tạo mã giảm giá mới (createCoupon)
+ * 3. Cập nhật mã giảm giá (updateCoupon)
+ * 4. Xóa mã giảm giá (deleteCoupon)
+ * 
+ * Loại giảm giá:
+ * - Percentage: Giảm theo % (ví dụ: 10%)
+ * - Fixed: Giảm số tiền cố định (ví dụ: 50,000đ)
+ * 
+ * Trạng thái (tự động tính):
+ * - "Chưa diễn ra": Ngày hiện tại < Ngày bắt đầu
+ * - "Hoạt động": Trong khoảng thời gian & còn số lượng
+ * - "Hết hạn": Quá ngày kết thúc hoặc số lượng = 0
+ */
 const { connectDB, sql } = require('../../config/dbConfig');
 
-// GET /api/admin/coupons - Lấy danh sách mã giảm giá
+/**
+ * API 1: Lấy danh sách tất cả mã giảm giá
+ * @route GET /api/admin/coupons
+ * @returns { success: true, data: Array<Coupon> }
+ * 
+ * Mỗi coupon bao gồm:
+ * - MaCoupon, Code, MoTa, LoaiGiamGia, GiaTri, DonHangToiThieu
+ * - NgayBatDau, NgayKetThuc, SoLuong
+ * - TrangThai (tính tự động dựa trên ngày và số lượng)
+ * 
+ * Logic tính trạng thái:
+ * - Chưa diễn ra: now < NgayBatDau
+ * - Hoạt động: now trong [NgayBatDau, NgayKetThuc] và SoLuong > 0
+ * - Hết hạn: now > NgayKetThuc hoặc SoLuong = 0
+ */
 exports.getAllCoupons = async (req, res) => {
     try {
         const pool = await connectDB();
@@ -45,7 +78,23 @@ exports.getAllCoupons = async (req, res) => {
     }
 };
 
-// POST /api/admin/coupons - Tạo mã giảm giá mới
+/**
+ * API 2: Tạo mã giảm giá mới
+ * @route POST /api/admin/coupons
+ * @body { Code, MoTa, LoaiGiamGia, GiaTri, DonHangToiThieu, NgayBatDau, NgayKetThuc, SoLuong }
+ * @returns { success: true, message: 'Tạo mã giảm giá thành công!' }
+ * 
+ * Validation:
+ * 1. Kiểm tra đầy đủ thông tin bắt buộc
+ * 2. GiaTri > 0
+ * 3. NgayKetThuc > NgayBatDau
+ * 4. Nếu LoaiGiamGia = "Percentage" → GiaTri <= 100
+ * 5. Code chưa tồn tại (unique)
+ * 
+ * LƯU Ý:
+ * - Code tự động chuyển thành chữ HOA (toUpperCase)
+ * - Code là unique key trong database
+ */
 exports.createCoupon = async (req, res) => {
     const { Code, MoTa, LoaiGiamGia, GiaTri, DonHangToiThieu, NgayBatDau, NgayKetThuc, SoLuong } = req.body;
 
@@ -103,7 +152,18 @@ exports.createCoupon = async (req, res) => {
     }
 };
 
-// PUT /api/admin/coupons/:id - Cập nhật mã giảm giá
+/**
+ * API 3: Cập nhật mã giảm giá
+ * @route PUT /api/admin/coupons/:id
+ * @param id - MaCoupon
+ * @body { MoTa, DonHangToiThieu, NgayBatDau, NgayKetThuc, SoLuong }
+ * @returns { success: true, message: 'Cập nhật mã giảm giá thành công!' }
+ * 
+ * LƯU Ý:
+ * - KHÔNG cho phép sửa Code, LoaiGiamGia, GiaTri (các thuộc tính cốt lõi)
+ * - Chỉ sửa: Mô tả, điều kiện, thời gian, số lượng
+ * - Validation: NgayKetThuc > NgayBatDau
+ */
 exports.updateCoupon = async (req, res) => {
     const { id } = req.params;
     const { MoTa, DonHangToiThieu, NgayBatDau, NgayKetThuc, SoLuong } = req.body;
@@ -151,7 +211,17 @@ exports.updateCoupon = async (req, res) => {
     }
 };
 
-// DELETE /api/admin/coupons/:id - Xóa mã giảm giá
+/**
+ * API 4: Xóa mã giảm giá
+ * @route DELETE /api/admin/coupons/:id
+ * @param id - MaCoupon
+ * @returns { success: true, message: 'Xóa mã giảm giá thành công!' }
+ * 
+ * Chú ý:
+ * - Nên kiểm tra xem mã đã được sử dụng trong đơn hàng chưa
+ * - Nếu đã dùng, nên "vô hiệu hóa" (set SoLuong = 0) thay vì xóa
+ * - Hiện tại: Xóa trực tiếp (hard delete)
+ */
 exports.deleteCoupon = async (req, res) => {
     const { id } = req.params;
 

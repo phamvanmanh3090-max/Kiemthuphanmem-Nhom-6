@@ -1,6 +1,28 @@
+/**
+ * ==============================================================
+ * USER CONTROLLER - Quản lý thông tin người dùng
+ * ==============================================================
+ * Chức năng:
+ * 1. Quản lý profile: Xem, cập nhật thông tin cá nhân
+ * 2. Quản lý địa chỉ: CRUD (Create, Read, Update, Delete)
+ * 3. Lịch sử đơn hàng: Xem danh sách, chi tiết các đơn đã đặt
+ * 4. Hủy đơn hàng: Chỉ hủy được đơn "Chờ xác nhận", hoàn lại tồn kho
+ * 5. Đổi mật khẩu: Xác thực mật khẩu cũ, hash mật khẩu mới
+ * 
+ * Tất cả API yêu cầu Authentication (JWT Token)
+ */
 const { connectDB, sql } = require('../config/dbConfig');
 
-// 1. Lấy thông tin Profile (User + List Địa chỉ)
+/**
+ * API 1: Lấy thông tin Profile của user đang login
+ * @route GET /api/user/profile
+ * @middleware authMiddleware (req.user.id có sẵn)
+ * @returns { user: {...}, addresses: [...] }
+ * 
+ * Dữ liệu trả về:
+ * - user: Họ tên, Email, SĐT, Ngày đăng ký
+ * - addresses: Danh sách địa chỉ (sắp xếp: mặc định trước)
+ */
 exports.getProfile = async (req, res) => {
     try {
         const pool = await connectDB();
@@ -28,7 +50,17 @@ exports.getProfile = async (req, res) => {
     }
 };
 
-// 2. Thêm địa chỉ mới
+/**
+ * API 2: Thêm địa chỉ mới
+ * @route POST /api/user/address
+ * @body { hoTen, sdt, diaChi, macDinh }
+ * @returns { message: 'Thêm địa chỉ thành công' }
+ * 
+ * Logic:
+ * - Nếu user chọn "Mặc định" → Set tất cả địa chỉ khác về 0
+ * - Nếu đây là địa chỉ ĐẦU TIÊN của user → Tự động set làm mặc định
+ * - Sử dụng COLLATE Vietnamese_CI_AS để lưu tiếng Việt
+ */
 exports.addAddress = async (req, res) => {
     try {
         const { hoTen, sdt, diaChi, macDinh } = req.body;
@@ -75,7 +107,17 @@ exports.addAddress = async (req, res) => {
     }
 };
 
-// 3. Thiết lập địa chỉ mặc định
+/**
+ * API 3: Thiết lập địa chỉ mặc định
+ * @route PUT /api/user/address/:addressId/default
+ * @param addressId - Mã địa chỉ muốn set làm mặc định
+ * @returns { message: 'Đã đặt làm mặc định' }
+ * 
+ * Logic:
+ * - BƯớc 1: Set tất cả địa chỉ của user về 0 (không mặc định)
+ * - BƯớc 2: Set địa chỉ được chọn về 1 (mặc định)
+ * - Sử dụng Transaction để đảm bảo tính nhất quán
+ */
 exports.setDefaultAddress = async (req, res) => {
     try {
         const { addressId } = req.params;
@@ -104,7 +146,16 @@ exports.setDefaultAddress = async (req, res) => {
     }
 };
 
-// 4. Xóa địa chỉ
+/**
+ * API 4: Xóa địa chễ
+ * @route DELETE /api/user/address/:addressId
+ * @param addressId - Mã địa chỉ muốn xóa
+ * @returns { message: 'Đã xóa địa chỉ' }
+ * 
+ * Logic bảo vệ:
+ * - KHÔNG cho phép xóa địa chỉ đang là mặc định
+ * - User phải set địa chỉ khác làm mặc định trước khi xóa
+ */
 exports.deleteAddress = async (req, res) => {
     try {
         const { addressId } = req.params;
@@ -131,7 +182,26 @@ exports.deleteAddress = async (req, res) => {
     }
 };
 
-// 5. Lấy lịch sử đơn hàng (Kèm chi tiết sản phẩm)
+/**
+ * API 5: Lấy lịch sử đơn hàng (kèm chi tiết sản phẩm)
+ * @route GET /api/user/orders
+ * @returns Array<Order> - Mỗi đơn hàng có thông tin + mảng Items
+ * 
+ * Kết quả trả về:
+ * [{
+ *   MaDonHang, NgayDatHang, TrangThai, TongTien, HoTen, SDT, DiaChi,
+ *   Items: [
+ *     { TenSP, HinhAnh, Mau, Size, SoLuong, DonGia },
+ *     ...
+ *   ]
+ * }, ...]
+ * 
+ * Xử lý dữ liệu:
+ * - JOIN 6 bảng: DonHang, ChiTietDonHang, SanPham_BienThe, SanPham, MauSac, KichCo
+ * - Kết quả query là flat rows (mỗi sản phẩm 1 dòng)
+ * - Gom nhóm theo MaDonHang bằng Map (nested structure)
+ * - Chuyển Map thành Array để trả về client
+ */
 exports.getOrderHistory = async (req, res) => {
     try {
         const userId = req.user.id;
@@ -195,7 +265,16 @@ exports.getOrderHistory = async (req, res) => {
     }
 };
 
-// 6. Cập nhật thông tin cá nhân (Họ tên, SĐT)
+/**
+ * API 6: Cập nhật thông tin cá nhân (Họ tên, SĐT)
+ * @route PUT /api/user/profile
+ * @body { hoTen, soDienThoai }
+ * @returns { message: 'Cập nhật thông tin thành công!' }
+ * 
+ * LƯU Ý:
+ * - KHÔNG cho phép thay đổi Email (Email là unique identifier)
+ * - Chỉ cập nhật Họ tên và Số điện thoại
+ */
 exports.updateProfile = async (req, res) => {
     try {
         const { hoTen, soDienThoai } = req.body;
@@ -223,7 +302,23 @@ exports.updateProfile = async (req, res) => {
     }
 };
 
-// 7. Hủy đơn hàng
+/**
+ * API 7: Hủy đơn hàng
+ * @route PUT /api/user/orders/:id/cancel
+ * @param id - Mã đơn hàng
+ * @returns { message: 'Hủy đơn hàng thành công!' }
+ * 
+ * Logic:
+ * 1. Kiểm tra đơn hàng (có tồn tại, thuộc về user đang login)
+ * 2. Kiểm tra trạng thái: CHỈ hủy được đơn "Chờ xác nhận"
+ * 3. Cập nhật trạng thái: "Chờ xác nhận" → "Đã hủy"
+ * 4. Hoàn lại tồn kho: SoLuongTon = SoLuongTon + SoLuong đã mua
+ * 
+ * LƯU Ý:
+ * - Sử dụng Transaction để đảm bảo tính nhất quán
+ * - Nếu có lỗi → Rollback (trạng thái không đổi, tồn kho không đổi)
+ * - Nếu đã "Chuẩn bị hàng" hoặc "Đang giao" → Không cho hủy
+ */
 exports.cancelOrder = async (req, res) => {
     const { id } = req.params; // Mã đơn hàng
     const userId = req.user.id;
@@ -280,7 +375,29 @@ exports.cancelOrder = async (req, res) => {
     }
 };
 
-// 8. Đổi mật khẩu
+/**
+ * API 8: Đổi mật khẩu
+ * @route PUT /api/user/change-password
+ * @body { currentPassword, newPassword }
+ * @returns { success: true, message: 'Đổi mật khẩu thành công!' }
+ * 
+ * BƯớc thực hiện:
+ * 1. Validate input: Kiểm tra đầy đủ thông tin
+ * 2. Kiểm tra độ dài: Mật khẩu mới ít nhất 8 ký tự
+ * 3. Kiểm tra độ mạnh (Regex):
+ *    - Ít nhất 1 chữ hoa (A-Z)
+ *    - Ít nhất 1 chữ thường (a-z)
+ *    - Ít nhất 1 số (0-9)
+ *    - Ít nhất 1 ký tự đặc biệt (!@#$%^&*...)
+ * 4. Lấy mật khẩu cũ từ database (hash)
+ * 5. So sánh mật khẩu cũ bằng bcrypt.compare()
+ * 6. Hash mật khẩu mới với bcrypt (10 rounds)
+ * 7. Cập nhật mật khẩu mới vào database
+ * 
+ * Bảo mật:
+ * - Mật khẩu không bao giờ lưu dạng plaintext
+ * - Luôn sử dụng bcrypt để hash và compare
+ */
 exports.changePassword = async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body;

@@ -1,26 +1,44 @@
+/**
+ * UPLOAD CONTROLLER - Xử lý TẢI ẢNH LÊN
+ * 
+ * File này quản lý chức năng upload ảnh sản phẩm (Admin only)
+ * Sử dụng thư viện: Multer
+ * 
+ * Đường dẫn lưu ảnh: frontend/client/asset/
+ * Đường dẫn truy cập: http://localhost:5000/asset/[filename]
+ */
+
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-// Tạo thư mục asset nếu chưa có (để hiển thị ảnh trên frontend)
+// Tạo thư mục lưu ảnh nếu chưa tồn tại
+// frontend/client/asset/ - Nơi lưu ảnh sản phẩm để hiển thị trên web
 const uploadsDir = path.join(__dirname, '../../../frontend/client/asset');
 if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-// Cấu hình multer
+// ===== CẤU HÌNH MULTER =====
+// Multer: Thư viện xử lý multipart/form-data (upload file)
+
+// Cấu hình nơi lưu file và tên file
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
+        // Lưu vào thư mục asset
         cb(null, uploadsDir);
     },
     filename: function (req, file, cb) {
-        // Tạo tên file unique với timestamp
+        // Tạo tên file duy nhất để tránh trùng lặp
+        // Format: fieldname-timestamp-randomnumber.ext
+        // VD: image-1703456789123-987654321.jpg
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
         const ext = path.extname(file.originalname);
         cb(null, file.fieldname + '-' + uniqueSuffix + ext);
     }
 });
 
+// Bộ lọc file: Chỉ chấp nhận file ảnh
 const fileFilter = (req, file, cb) => {
     // Chỉ accept file ảnh
     if (file.mimetype.startsWith('image/')) {
@@ -30,15 +48,22 @@ const fileFilter = (req, file, cb) => {
     }
 };
 
+// Tạo instance multer với cấu hình
 const upload = multer({ 
-    storage: storage,
-    fileFilter: fileFilter,
+    storage: storage,           // Nơi lưu và tên file
+    fileFilter: fileFilter,     // Chỉ chấp nhận ảnh
     limits: {
-        fileSize: 5 * 1024 * 1024 // 5MB max
+        fileSize: 5 * 1024 * 1024  // Giới hạn 5MB mỗi file
     }
 });
 
-// Middleware để handle multer errors
+/**
+ * Middleware xử lý lỗi của Multer
+ * 
+ * Các lỗi thường gặp:
+ * - LIMIT_FILE_SIZE: File quá lớn (>5MB)
+ * - LIMIT_FILE_COUNT: Quá nhiều file (>10 ảnh)
+ */
 const handleMulterError = (err, req, res, next) => {
     if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {

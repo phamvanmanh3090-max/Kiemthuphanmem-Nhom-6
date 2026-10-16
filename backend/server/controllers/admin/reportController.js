@@ -1,7 +1,48 @@
+/**
+ * ==============================================================
+ * ADMIN REPORT CONTROLLER - Báo cáo doanh thu (Admin)
+ * ==============================================================
+ * Chức năng:
+ * 1. Báo cáo doanh thu theo ngày/tuần/tháng/tùy chọn
+ * 2. Hiển thị dưới dạng biểu đồ (chart data)
+ * 3. Tính toán các chỉ số:
+ *    - Tổng doanh thu (chỉ tính đơn "Hoàn thành")
+ *    - Số đơn hàng
+ *    - Số đơn bị hủy
+ * 4. Top sản phẩm bán chạy
+ * 
+ * Các loại báo cáo:
+ * - day: Doanh thu hôm nay
+ * - week: Doanh thu 7 ngày gần nhất
+ * - month: Doanh thu tháng này (theo từng ngày)
+ * - custom: Tùy chọn khoảng thời gian (startDate - endDate)
+ */
 const sql = require('mssql');
 const dbConfig = require('../../config/dbConfig');
 
-// API lấy dữ liệu báo cáo doanh thu
+/**
+ * API 1: Lấy dữ liệu báo cáo doanh thu
+ * @route GET /api/admin/reports/revenue
+ * @query { type, startDate?, endDate? }
+ * @returns { success: true, data: { chartData, totalRevenue, totalOrders, cancelledOrders, ... } }
+ * 
+ * Tham số type:
+ * - "day": Hôm nay
+ * - "week": 7 ngày gần nhất
+ * - "month": Tháng này (theo từng ngày)
+ * - "custom": Tùy chọn (phải có startDate và endDate)
+ * 
+ * Kết quả trả về:
+ * - chartData: [{ Label: "2024-12-24", Revenue: 5000000, OrderCount: 10 }, ...]
+ * - totalRevenue: Tổng doanh thu
+ * - totalOrders: Tổng số đơn hoàn thành
+ * - cancelledOrders: Số đơn bị hủy
+ * - topProducts: Top 10 sản phẩm bán chạy
+ * 
+ * LƯU Ý:
+ * - CHỈ tính đơn có TrangThai = "Hoàn thành"
+ * - Đơn "Chờ xác nhận", "Chuẩn bị hàng", "Đang giao" KHÔNG tính vào doanh thu
+ */
 exports.getRevenue = async (req, res) => {
     try {
         const { type, startDate, endDate } = req.query;
