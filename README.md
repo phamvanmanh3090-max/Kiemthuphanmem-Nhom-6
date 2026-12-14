@@ -33,6 +33,11 @@ npm run setup -- --skip-vscode
 1. Mở `.env` ở thư mục gốc và điền thông tin kết nối SQL Server, `JWT_SECRET` và các cài đặt cần thiết. Không commit hoặc chia sẻ `.env`.
 2. Mở `DB.sql` bằng SQL Server Management Studio (hoặc công cụ SQL Server tương đương) và thực thi để tạo database `AnhMenDB` cùng schema/dữ liệu khởi tạo.
 3. Đảm bảo các giá trị `DB_USER`, `DB_PASS`, `DB_SERVER`, `DB_NAME` trong `.env` khớp với SQL Server của bạn. Cấu hình email (`EMAIL_USER`, `EMAIL_PASS`) chỉ cần thiết nếu muốn dùng tính năng gửi OTP qua email.
+*QUAN TRỌNG:
+   1. Mở SQL Server Configuration Manager.
+   2. Vào Protocols for SQLEXPRESS -> bật (Enable) TCP/IP.
+   3. Vào TCP/IP Properties -> tab IP Addresses -> mục IPAll: xóa trống TCP Dynamic Ports và điền 1433 vào TCP Port.
+   4. Bật dịch vụ SQL Server Browser và Restart lại SQL Server (SQLEXPRESS).
 
 ## Chạy backend và website
 
@@ -69,3 +74,5 @@ npm run test:full
 - [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) để chạy frontend tĩnh.
 
 Các extension này hỗ trợ phát triển; chúng không thay thế SQL Server và không cần thiết để cài các package Node.js.
+
+
