@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <rect width="600" height="720" fill="#F4F2ED"/>
+  <ellipse cx="300" cy="650" rx="125" ry="15" fill="#D1CCC0" opacity="0.5"/>
+  <path d="M182 110 H418 L438 618 H342 L300 300 L258 618 H162 Z" fill="#1E3A5F" stroke="#0F233D" stroke-width="3"/>
+  <rect x="180" y="108" width="240" height="36" rx="3" fill="#172E4D" stroke="#D97706" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <circle cx="300" cy="126" r="7" fill="#D97706"/>
+  <path d="M188 152 Q215 210 245 144" stroke="#D97706" stroke-width="2" fill="none"/>
+  <path d="M412 152 Q385 210 355 144" stroke="#D97706" stroke-width="2" fill="none"/>
+  <!-- Subtle denim wash -->
+  <ellipse cx="220" cy="360" rx="26" ry="95" fill="#3B6496" opacity="0.28"/>
+  <ellipse cx="380" cy="360" rx="26" ry="95" fill="#3B6496" opacity="0.28"/>
+  <text x="300" y="688" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="4" fill="#334155">SELVEDGE 12.5OZ</text>
+</svg>

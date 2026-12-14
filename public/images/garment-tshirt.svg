@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <rect width="600" height="720" fill="#F4F2ED"/>
+  <ellipse cx="300" cy="632" rx="135" ry="16" fill="#D1CCC0" opacity="0.55"/>
+  <path d="M228 135 L108 212 L144 322 L185 288 L185 595 H415 V288 L456 322 L492 212 L372 135 Q300 175 228 135 Z" fill="#27272A" stroke="#18181B" stroke-width="3"/>
+  <path d="M228 135 Q300 185 372 135" stroke="#52525B" stroke-width="12" fill="none"/>
+  <path d="M236 142 Q300 180 364 142" stroke="#3F3F46" stroke-width="2" fill="none"/>
+  <text x="300" y="684" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="4" fill="#52525B">HEAVYWEIGHT 250GSM</text>
+</svg>

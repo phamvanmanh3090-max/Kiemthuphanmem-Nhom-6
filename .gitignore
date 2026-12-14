@@ -1,21 +1,2 @@
-# Bỏ qua thư mục thư viện (ở mọi nơi)
-node_modules/
-*/node_modules/
-coverage/
-
-# Bỏ qua file môi trường chứa mật khẩu (QUAN TRỌNG)
+﻿node_modules/
 .env
-*/.env
-backend/.env
-
-# Bỏ qua các file log và file hệ thống rác
-*.log
-.DS_Store
-Thumbs.db
-
-# Bỏ qua các file Markdown (tài liệu)
-*.md
-!postman-automation/README.md
-!.github/modernize/rearchitecture/artifacts/project-structure.md
-!.github/modernize/rearchitecture/artifacts/tech-stack.md
-!.github/modernize/rearchitecture/artifacts/data-model.md

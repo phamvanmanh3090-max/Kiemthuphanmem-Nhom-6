@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <rect width="600" height="720" fill="#F5F3EE"/>
+  <ellipse cx="300" cy="635" rx="140" ry="16" fill="#CFC9BC" opacity="0.5"/>
+  <!-- Harrington Bomber -->
+  <path d="M220 138 L120 198 L92 440 L146 452 L176 268 L176 575 H424 V268 L454 452 L508 440 L480 198 L380 138 Z" fill="#3F4F44" stroke="#2C3630" stroke-width="3"/>
+  <!-- Collar -->
+  <path d="M220 138 L245 108 H355 L380 138 L300 175 Z" fill="#2C3630" stroke="#1E2520" stroke-width="2"/>
+  <!-- Zipper -->
+  <line x1="300" y1="175" x2="300" y2="575" stroke="#D4D4D8" stroke-width="4"/>
+  <!-- Hem Rib -->
+  <rect x="176" y="545" width="248" height="32" fill="#2C3630"/>
+  <!-- Slanted pockets -->
+  <line x1="205" y1="425" x2="245" y2="480" stroke="#1E2520" stroke-width="4" stroke-linecap="round"/>
+  <line x1="395" y1="425" x2="355" y2="480" stroke="#1E2520" stroke-width="4" stroke-linecap="round"/>
+  <text x="300" y="684" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="4" fill="#3F4F44">HARRINGTON JACKET</text>
+</svg>

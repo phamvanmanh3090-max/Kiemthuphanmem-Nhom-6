@@ -1,0 +1,107 @@
+{
+  "info": {
+    "_postman_id": "ad4e8357-a8b2-4e82-ae8e-anhmenapitest",
+    "name": "API Testing",
+    "description": "Kiểm thử 4 API đăng nhập, danh sách sản phẩm, hồ sơ khách hàng và giỏ hàng. Base URL mặc định http://localhost:3000. Chạy tuần tự bằng Collection Runner để token được lưu sau đăng nhập.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Đăng nhập",
+      "item": [
+        {
+          "name": "Đăng nhập hợp lệ (200, lưu JWT)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+            "const data = pm.response.json();",
+            "pm.test('Có token và đúng tài khoản khách hàng', function () { pm.expect(data.token).to.be.a('string').and.not.empty; pm.expect(data.user.email).to.eql('khachhang@anhmen.vn'); pm.expect(data.customer.full_name).to.eql('Nguyễn Minh Anh'); });",
+            "if (data.token) pm.collectionVariables.set('token', data.token);"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"khachhang@anhmen.vn\",\n  \"password\": \"Customer123\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/login" }
+        },
+        {
+          "name": "Đăng nhập sai mật khẩu (401)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+            "const data = pm.response.json();",
+            "pm.test('Phản hồi báo lỗi xác thực', function () { pm.expect(data.error.code).to.eql('ERROR'); pm.expect(data.message).to.include('không chính xác'); });"
+          ] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"khachhang@anhmen.vn\",\n  \"password\": \"WrongPassword1\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/auth/login" }
+        }
+      ]
+    },
+    {
+      "name": "02. Danh sách sản phẩm",
+      "item": [
+        {
+          "name": "Lấy danh sách sản phẩm (200)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+            "const data = pm.response.json();",
+            "pm.test('Có danh sách, phân trang và sản phẩm seed AM-SM01', function () { pm.expect(data.products).to.be.an('array').that.is.not.empty; pm.expect(data.pagination.total).to.be.above(0); pm.expect(data.products.some(p => p.code === 'AM-SM01')).to.eql(true); });"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/api/products?page=1&limit=12" }
+        },
+        {
+          "name": "Lọc giá không hợp lệ (400)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+            "const data = pm.response.json();",
+            "pm.test('Báo lỗi giá tối đa', function () { pm.expect(data.message).to.include('Giá tối đa không hợp lệ'); pm.expect(data.error).to.be.an('object'); });"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "url": "{{baseUrl}}/api/products?maxPrice=abc" }
+        }
+      ]
+    },
+    {
+      "name": "03. Hồ sơ khách hàng",
+      "item": [
+        {
+          "name": "Xem hồ sơ có Bearer token (200)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+            "const data = pm.response.json();",
+            "pm.test('Hồ sơ đúng tài khoản đã đăng nhập', function () { pm.expect(data.customer.full_name).to.eql('Nguyễn Minh Anh'); pm.expect(data.user.email).to.eql('khachhang@anhmen.vn'); });"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "url": "{{baseUrl}}/api/customers/profile" }
+        },
+        {
+          "name": "Thiếu token (401)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+            "const data = pm.response.json();",
+            "pm.test('Báo thiếu token xác thực', function () { pm.expect(data.message).to.include('Thiếu token'); });"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "auth": { "type": "noauth" }, "url": "{{baseUrl}}/api/customers/profile" }
+        }
+      ]
+    },
+    {
+      "name": "04. Giỏ hàng",
+      "item": [
+        {
+          "name": "Xem giỏ hàng có Bearer token (200)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+            "const data = pm.response.json();",
+            "pm.test('Cấu trúc giỏ hàng hợp lệ và tổng tiền khớp', function () { pm.expect(data.cart_id).to.be.a('number'); pm.expect(data.items).to.be.an('array'); pm.expect(data.total_quantity).to.be.a('number'); pm.expect(data.subtotal).to.be.a('number'); pm.expect(data.subtotal).to.eql(data.items.reduce((sum, item) => sum + item.line_total, 0)); });"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] }, "url": "{{baseUrl}}/api/cart" }
+        },
+        {
+          "name": "Thiếu token (401)",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+            "const data = pm.response.json();",
+            "pm.test('Báo thiếu token xác thực', function () { pm.expect(data.message).to.include('Thiếu token'); });"
+          ] } }],
+          "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }], "auth": { "type": "noauth" }, "url": "{{baseUrl}}/api/cart" }
+        }
+      ]
+    }
+  ]
+}

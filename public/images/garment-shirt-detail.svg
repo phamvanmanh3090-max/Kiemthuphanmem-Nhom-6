@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <rect width="600" height="720" fill="#F4F1EA"/>
+  <rect x="70" y="80" width="460" height="540" rx="20" fill="#FFFFFF" stroke="#E2DDD3" stroke-width="2"/>
+  <path d="M140 180 L300 260 L460 180" stroke="#94A3B8" stroke-width="3" fill="none"/>
+  <path d="M160 160 L300 225 L440 160" fill="#F8FAFC" stroke="#64748B" stroke-width="2.5"/>
+  <rect x="284" y="235" width="32" height="300" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+  <circle cx="300" cy="280" r="7" fill="#334155"/>
+  <circle cx="300" cy="370" r="7" fill="#334155"/>
+  <circle cx="300" cy="460" r="7" fill="#334155"/>
+  <line x1="120" y1="300" x2="230" y2="300" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <line x1="370" y1="300" x2="480" y2="300" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <text x="300" y="585" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="600" fill="#475569">100% COTTON OXFORD • FORM REGULAR</text>
+</svg>

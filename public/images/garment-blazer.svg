@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <rect width="600" height="720" fill="#F4F1EA"/>
+  <ellipse cx="300" cy="645" rx="145" ry="16" fill="#CFC9BC" opacity="0.5"/>
+  <!-- Blazer -->
+  <path d="M215 125 L125 178 L84 445 L144 456 L174 268 L174 605 L286 616 L300 580 L314 616 L426 605 L426 268 L456 456 L516 445 L475 178 L385 125 Z" fill="#111827" stroke="#030712" stroke-width="3"/>
+  <!-- Inner white shirt V -->
+  <polygon points="248,125 352,125 300,340" fill="#F8FAFC"/>
+  <!-- Lapels -->
+  <polygon points="248,125 215,170 250,230 232,250 300,345" fill="#1F2937" stroke="#374151" stroke-width="2"/>
+  <polygon points="352,125 385,170 350,230 368,250 300,345" fill="#1F2937" stroke="#374151" stroke-width="2"/>
+  <!-- Buttons -->
+  <circle cx="300" cy="380" r="7" fill="#4B5563" stroke="#9CA3AF" stroke-width="1.5"/>
+  <circle cx="300" cy="450" r="7" fill="#4B5563" stroke="#9CA3AF" stroke-width="1.5"/>
+  <!-- Pocket square -->
+  <polygon points="350,248 394,248 386,232 360,238" fill="#D97706"/>
+  <text x="300" y="684" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="4" fill="#374151">ITALIAN TAILORED BLAZER</text>
+</svg>

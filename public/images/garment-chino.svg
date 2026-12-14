@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" fill="none">
+  <rect width="600" height="720" fill="#F5F3EE"/>
+  <ellipse cx="300" cy="650" rx="125" ry="15" fill="#D1CCC0" opacity="0.5"/>
+  <path d="M185 110 H415 L432 615 H340 L300 295 L260 615 H168 Z" fill="#C8B89A" stroke="#9C8A6B" stroke-width="3"/>
+  <rect x="183" y="108" width="234" height="34" rx="3" fill="#B5A383" stroke="#8C7A5B" stroke-width="2"/>
+  <line x1="300" y1="142" x2="300" y2="255" stroke="#8C7A5B" stroke-width="2"/>
+  <path d="M190 165 L235 225" stroke="#8C7A5B" stroke-width="2"/>
+  <path d="M410 165 L365 225" stroke="#8C7A5B" stroke-width="2"/>
+  <text x="300" y="688" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="4" fill="#6B5E47">STRETCH CHINO</text>
+</svg>
