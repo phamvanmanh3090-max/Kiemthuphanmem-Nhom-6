@@ -1,0 +1,15 @@
+{
+  "name": "anhmen-api-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Postman and Newman API tests for Anh Men Store",
+  "scripts": {
+    "collection:build": "node scripts/build-collection.js",
+    "test:newman": "node scripts/run-report.js",
+    "test:full": "npm run collection:build && npm run test:newman"
+  },
+  "devDependencies": {
+    "newman": "^6.2.1",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}

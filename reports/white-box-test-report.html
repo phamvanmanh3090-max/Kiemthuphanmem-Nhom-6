@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Báo cáo kiểm thử hộp trắng cho backend Anh Men Store">
+  <title>Báo cáo kiểm thử hộp trắng | Anh Men Store</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --panel: #fff;
+      --canvas: #f3f6fb;
+      --blue: #1d4ed8;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.6 "Segoe UI", Arial, sans-serif;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 32px));
+      margin: 36px auto;
+    }
+
+    .hero {
+      padding: 32px;
+      border-radius: 20px;
+      background: linear-gradient(125deg, #10234e, #1d4ed8);
+      color: #fff;
+      box-shadow: 0 16px 38px #1e3a8a26;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #bfdbfe;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); line-height: 1.2; }
+    .hero p:last-child { margin-bottom: 0; color: #dbeafe; }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: #ffffff1f;
+      font-weight: 700;
+    }
+
+    .status::before {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      content: "";
+    }
+    .status.fail { background: #7f1d1d; }
+    .status.fail::before { background: #fca5a5; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .metric, .card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: 0 4px 16px #0f172a08;
+    }
+
+    .metric { padding: 18px; }
+    .metric .label { color: var(--muted); font-size: 13px; }
+    .metric .value { display: block; margin-top: 4px; font-size: 26px; font-weight: 750; }
+    .metric .hint { color: var(--green); font-size: 12px; font-weight: 650; }
+    .metric .hint.fail { color: #b91c1c; }
+    .metric-pair { display: flex; flex-direction: column; gap: 5px; margin-top: 9px; font-size: 12px; }
+    .metric-pair strong { font-size: 15px; }
+    .run-button {
+      display: inline-block;
+      margin: 18px 10px 0 0;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: #fff;
+      color: #1d4ed8;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .run-button:disabled { cursor: wait; opacity: .7; }
+    .run-help { display: inline-block; color: #dbeafe; font-size: 13px; }
+    #run-message { margin-top: 12px; color: #fff; font-weight: 650; }
+    .suite-table { min-width: 720px; }
+    .suite-table td:last-child, .suite-table th:last-child { text-align: left; }
+    .suite-pass { color: var(--green); font-weight: 700; }
+    .suite-fail { color: #b91c1c; font-weight: 700; }
+    .suite-pending { color: #a16207; font-weight: 700; }
+    .test-output {
+      max-height: 420px;
+      overflow: auto;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font: 12px/1.5 Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .card { margin-top: 18px; padding: 24px; }
+    h2 { margin: 0 0 14px; font-size: 20px; }
+    .muted { color: var(--muted); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+    td:last-child, th:last-child { text-align: right; }
+    tr:last-child td { border-bottom: 0; }
+    .pass { color: var(--green); font-weight: 700; }
+    .detail-table { min-width: 900px; }
+    .detail-table td { vertical-align: top; font-size: 13px; }
+    .detail-table td:first-child { white-space: nowrap; font-family: Consolas, monospace; }
+    .detail-table td:last-child { text-align: left; }
+    .detail-table th:last-child { text-align: left; }
+    .detail-table code { color: #1e3a8a; }
+    .audit-table { min-width: 1080px; }
+    .audit-table td { vertical-align: top; font-size: 13px; }
+    .audit-table td:first-child { min-width: 165px; white-space: normal; }
+    .audit-table td:last-child { text-align: left; }
+    .audit-table th:last-child { text-align: left; }
+    .advisories { margin: 8px 0 0; padding-left: 18px; }
+    .advisories li { margin: 5px 0; }
+    .advisories a { color: var(--blue); }
+    details summary { color: var(--blue); cursor: pointer; font-weight: 700; }
+    .severity-critical { color: #991b1b; font-weight: 800; }
+    .severity-high { color: #b91c1c; font-weight: 750; }
+    .severity-moderate { color: #a16207; font-weight: 750; }
+    .severity-low { color: #475569; font-weight: 700; }
+    .steps { margin: 8px 0 0; padding-left: 22px; }
+    .steps li { margin: 8px 0; }
+
+    .scope {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .scope ul { margin: 0; padding-left: 20px; }
+    .scope li { margin: 4px 0; }
+
+    .callout {
+      padding: 14px 16px;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      background: #eff6ff;
+    }
+    .callout.error {
+      border-left-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .risk {
+      border-left: 4px solid #d97706;
+      background: #fffbeb;
+    }
+
+    .risk-counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .risk-counts span {
+      padding: 6px 10px;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .button {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    footer { padding: 18px 4px; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 850px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scope { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .wrap { width: min(100% - 20px, 1120px); margin: 12px auto; }
+      .hero, .card { padding: 20px; }
+      .metrics { gap: 9px; }
+      .metric { padding: 13px; }
+      .metric .value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <p class="eyebrow">Anh Men Store · Backend</p>
+      <h1>Báo cáo kiểm thử hộp trắng</h1>
+      <p>Kiểm thử đơn vị với Jest, mock các kết nối SQL và dịch vụ ngoài để chạy độc lập với cơ sở dữ liệu thật.</p>
+      <div class="status fail">Lần chạy gần nhất: 104/107 test pass · 2/11 suite lỗi</div>
+      <div>
+        <button id="run-tests-button" class="run-button" type="button">Chạy toàn bộ test suite</button>
+        <span class="run-help">Cần khởi động bằng <code>npm run test:report</code>, sau đó mở URL localhost được in ra.</span>
+      </div>
+      <div id="run-message" role="status" aria-live="polite"></div>
+    </header>
+
+    <section class="metrics" aria-label="Kết quả tổng quan">
+      <article class="metric">
+        <span class="label">Test cases</span>
+        <strong class="value" id="current-tests-value">104 / 107</strong>
+        <span class="hint fail" id="current-tests-hint">3 FAIL · toàn bộ suite</span>
+      </article>
+      <article class="metric">
+        <span class="label">Test suites</span>
+        <strong class="value" id="current-suites-value">9 / 11</strong>
+        <span class="hint fail" id="current-suites-hint">2 suite có test thất bại</span>
+      </article>
+      <article class="metric">
+        <span class="label">Statements</span>
+        <div class="metric-pair">
+          <span>Cao nhất <strong id="best-statements-value">98.88%</strong></span>
+          <span>Hiện tại <strong id="current-statements-value">98.32%</strong></span>
+        </div>
+      </article>
+      <article class="metric">
+        <span class="label">Branches</span>
+        <div class="metric-pair">
+          <span>Cao nhất <strong id="best-branches-value">94.08%</strong></span>
+          <span>Hiện tại <strong id="current-branches-value">93.52%</strong></span>
+        </div>
+      </article>
+      <article class="metric">
+        <span class="label">Functions</span>
+        <div class="metric-pair">
+          <span>Cao nhất <strong id="best-functions-value">100%</strong></span>
+          <span>Hiện tại <strong id="current-functions-value">100%</strong></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>Lỗi được tái hiện trong lần chạy hiện tại</h2>
+      <p class="callout error">
+        Lần chạy xác minh gần nhất chạy toàn bộ 11 suite: <strong>104/107 test pass, 3 test fail</strong>. Đây là lỗi trong code hiện tại, không phải các statement/branch chỉ đơn thuần chưa có coverage. Các hướng sửa dưới đây là đề xuất; code chưa được sửa.
+      </p>
+      <div class="table-wrap">
+        <table class="detail-table">
+          <thead><tr><th>Vị trí code / test</th><th>Lỗi quan sát được</th><th>Nguyên nhân</th><th>Cách sửa đề xuất (chưa áp dụng)</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>backend/server/controllers/authController.js:87,132</code><br><code>__tests__/authController.test.js:70–81</code></td>
+              <td>Test “rolls back when the email is already registered” fail: mong đợi <code>transaction.rollback()</code> được gọi 1 lần, thực tế 0 lần.</td>
+              <td><code>transaction</code> được khai báo bằng <code>const</code> bên trong khối <code>try</code> (dòng 87), nên không nằm trong scope của <code>catch</code>. Biểu thức <code>typeof transaction</code> ở dòng 132 trả về <code>"undefined"</code>; rollback bị bỏ qua dù transaction đã bắt đầu.</td>
+              <td>Khai báo <code>let transaction;</code> trước <code>try</code>; đổi dòng 87 thành phép gán <code>transaction = new sql.Transaction(pool)</code>; trong <code>catch</code>, chỉ rollback khi <code>transaction</code> tồn tại. Test hiện có nên xác nhận rollback xảy ra.</td>
+            </tr>
+            <tr>
+              <td><code>backend/server/controllers/userController.js:69,105</code><br><code>__tests__/userController.test.js:104–110</code></td>
+              <td>Test <code>addAddress rolls back and reports database errors</code> fail với <code>ReferenceError: transaction is not defined</code>; phản hồi lỗi 500 dự kiến không được gửi.</td>
+              <td><code>transaction</code> khai báo bằng <code>const</code> bên trong <code>try</code> tại dòng 69 nhưng được đọc trong <code>catch</code> tại dòng 105. Tham chiếu ngoài scope ném <code>ReferenceError</code> ngay trong handler lỗi.</td>
+              <td>Khai báo <code>let transaction;</code> trước <code>try</code>; đổi dòng 69 thành phép gán; giữ guard trong <code>catch</code> để rollback khi transaction đã được tạo, sau đó trả status 500. Test nên kiểm tra cả rollback và response.</td>
+            </tr>
+            <tr>
+              <td><code>backend/server/controllers/userController.js:126,144</code><br><code>__tests__/userController.test.js:113–139</code></td>
+              <td>Phần test lỗi của <code>setDefaultAddress</code> fail với <code>ReferenceError: transaction is not defined</code>; rollback và response lỗi không chạy đúng.</td>
+              <td>Cùng lỗi scope: transaction được khai báo bằng <code>const</code> trong <code>try</code> tại dòng 126, nhưng catch tham chiếu biến đó ở dòng 144.</td>
+              <td>Khai báo <code>let transaction;</code> trước <code>try</code>; đổi dòng 126 thành phép gán; trong <code>catch</code>, kiểm tra transaction tồn tại rồi rollback và gửi response lỗi. Giữ test hiện tại để xác nhận cả đường thành công lẫn thất bại.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Lệnh chạy: <code>npm test -- --runInBand</code>. Kết quả: 2 suite failed, 9 passed; 3 failed, 104 passed (107 tests).</p>
+    </section>
+
+    <section class="card">
+      <h2>Các test suite đã thực hiện</h2>
+      <p class="muted" id="suite-run-info">Lần chạy gần nhất: 11 suites · 107 test cases. Danh sách được cập nhật sau mỗi lần chạy toàn bộ suite.</p>
+      <div class="table-wrap">
+        <table class="suite-table">
+          <thead><tr><th>Test suite</th><th>Kết quả</th><th>Test pass</th><th>Test fail</th><th>Test pending</th></tr></thead>
+          <tbody id="suite-results">
+            <tr><td>backend/server/__tests__/authController.test.js</td><td class="suite-fail">FAIL</td><td>19</td><td>1</td><td>0</td></tr>
+            <tr><td>backend/server/__tests__/userController.test.js</td><td class="suite-fail">FAIL</td><td>10</td><td>2</td><td>0</td></tr>
+            <tr><td>backend/server/__tests__/admin/reportController.test.js</td><td class="suite-pass">PASS</td><td>10</td><td>0</td><td>0</td></tr>
+            <tr><td>backend/server/__tests__/orderController.test.js</td><td class="suite-pass">PASS</td><td>7</td><td>0</td><td>0</td></tr>
+            <tr><td>backend/server/__tests__/couponController.test.js</td><td class="suite-pass">PASS</td><td>12</td><td>0</td><td>0</td></tr>
+            <tr><td>backend/server/__tests__/middlewares/middleware.test.js</td><td class="suite-pass">PASS</td><td>4</td><td>0</td><td>0</td></tr>
+            <tr><td>backend/server/__tests__/productController.test.js</td><td class="suite-pass">PASS</td><td>22</td><td>0</td><td>0</td></tr>
+            <tr><td>backend/server/__tests__/admin/orderController.test.js</td><td class="suite-pass">PASS</td><td>2</td><td>0</td><td>0</td></tr>
+            <tr><td>backend/server/__tests__/uploadController.test.js</td><td class="suite-pass">PASS</td><td>4</td><td>0</td><td>0</td></tr>
+            <tr><td>backend/server/__tests__/cartController.test.js</td><td class="suite-pass">PASS</td><td>9</td><td>0</td><td>0</td></tr>
+            <tr><td>backend/server/__tests__/reviewController.test.js</td><td class="suite-pass">PASS</td><td>5</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Xem output lần chạy mới nhất</summary>
+        <pre id="test-output" class="test-output">Bấm “Chạy toàn bộ test suite” để xem output đầy đủ của lần chạy mới.</pre>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Coverage theo tệp</h2>
+      <p class="muted"><strong>Bảng coverage theo tệp là snapshot lịch sử</strong>; kết quả coverage hiện tại của lần chạy đủ 11 suite được hiển thị ở các thẻ tổng quan phía trên. Snapshot theo tệp trước đó có Lines toàn cục <strong>98.85%</strong>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tệp nguồn</th><th>Statements</th><th>Branches</th><th>Functions</th><th>Lines</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>authController.js</td><td>98.42%</td><td>97.87%</td><td>100%</td><td>98.38%</td></tr>
+            <tr><td>cartController.js</td><td>95.23%</td><td>91.66%</td><td>100%</td><td>95.00%</td></tr>
+            <tr><td>orderController.js</td><td>96.03%</td><td>86.66%</td><td>100%</td><td>95.87%</td></tr>
+            <tr><td>productController.js</td><td>100%</td><td>97.01%</td><td>100%</td><td>100%</td></tr>
+            <tr><td>reviewController.js</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+            <tr><td>uploadController.js</td><td>97.67%</td><td>94.44%</td><td>100%</td><td>97.61%</td></tr>
+            <tr><td>userController.js</td><td>100%</td><td>92.50%</td><td>100%</td><td>100%</td></tr>
+            <tr><td>admin/couponController.js</td><td>100%</td><td>95.34%</td><td>100%</td><td>100%</td></tr>
+            <tr><td>admin/orderController.js</td><td>100%</td><td>87.50%</td><td>100%</td><td>100%</td></tr>
+            <tr><td>admin/reportController.js</td><td>100%</td><td>94.00%</td><td>100%</td><td>100%</td></tr>
+            <tr><td>middleware/adminMiddleware.js</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+            <tr><td>middleware/authMiddleware.js</td><td>100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Các statements chưa được thực thi (10)</h2>
+      <p class="muted">Các dòng dưới đây có statement counter bằng 0 trong coverage snapshot. Gợi ý chỉ mô tả ca test cần bổ sung; chưa thay đổi mã nguồn hoặc test.</p>
+      <div class="table-wrap">
+        <table class="detail-table">
+          <thead><tr><th>Tệp / dòng</th><th>Statement chưa chạy</th><th>Lý do</th><th>Gợi ý test</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>authController.js:230–231</td>
+              <td><code>console.warn(...)</code>; gán <code>emailTransporter = null</code></td>
+              <td>Đường dự phòng khi <code>nodemailer.createTransport()</code> ném lỗi lúc module được nạp; mock hiện tại luôn tạo transporter thành công.</td>
+              <td>Dùng <code>jest.isolateModules()</code> và mock <code>createTransport</code> ném lỗi; kiểm tra cảnh báo và nhánh OTP chạy ở chế độ không có mail.</td>
+            </tr>
+            <tr>
+              <td>cartController.js:25</td>
+              <td>Ném lỗi khi helper <code>getCartId()</code> nhận pool rỗng</td>
+              <td>Các API gọi helper đều kiểm tra pool trước nên nhánh phòng vệ bên trong helper không thể tới qua API công khai hiện tại.</td>
+              <td>Kiểm thử helper trực tiếp nếu tách/export được an toàn; nếu không, cân nhắc loại bỏ kiểm tra lặp hoặc refactor helper để nhánh có thể kiểm thử qua API.</td>
+            </tr>
+            <tr>
+              <td>cartController.js:160</td>
+              <td>Trả HTTP 500 trong <code>updateCartItem</code> khi query lỗi</td>
+              <td>Hiện đã kiểm tra nhánh pool rỗng, nhưng chưa làm query của thao tác cập nhật bị reject.</td>
+              <td>Mock <code>request.query</code> bằng <code>mockRejectedValueOnce()</code>; xác nhận status 500 và thông báo lỗi.</td>
+            </tr>
+            <tr>
+              <td>cartController.js:178</td>
+              <td>Trả HTTP 500 trong <code>removeCartItem</code> khi pool rỗng</td>
+              <td>Test xóa hiện chỉ chạy với pool hợp lệ.</td>
+              <td>Cho <code>connectDB</code> resolve <code>null</code>; xác nhận trả lỗi trước khi gọi <code>pool.request()</code>.</td>
+            </tr>
+            <tr>
+              <td>orderController.js:146</td>
+              <td>Ném lỗi khi <code>listItems</code> thiếu, không phải mảng hoặc rỗng</td>
+              <td>Test hiện tại có tên mô tả trường hợp chưa chọn sản phẩm nhưng dữ liệu truyền vào vẫn chứa <code>listItems: [4]</code>; nó đi vào nhánh giỏ hàng rỗng thay vì validation này.</td>
+              <td>Thêm ca riêng với <code>listItems</code> bị thiếu và mảng rỗng; xác nhận rollback và response lỗi.</td>
+            </tr>
+            <tr>
+              <td>orderController.js:205</td>
+              <td>Tính giảm giá dạng cố định: <code>discountAmount = coupon.GiaTri</code></td>
+              <td>Ca tạo đơn có mã giảm giá hiện chỉ đi qua loại <code>Percentage</code>.</td>
+              <td>Tạo đơn với coupon hợp lệ loại <code>Fixed</code>; kiểm tra tổng tiền cuối và dữ liệu ghi vào đơn hàng.</td>
+            </tr>
+            <tr>
+              <td>orderController.js:211</td>
+              <td>Giới hạn tiền giảm không vượt tổng tiền đơn</td>
+              <td>Chưa có coupon hợp lệ có mức giảm lớn hơn giá trị giỏ hàng trong luồng tạo đơn.</td>
+              <td>Dùng coupon <code>Fixed</code> có giá trị cao hơn tổng đơn; xác nhận phần giảm bị chặn ở đúng tổng đơn.</td>
+            </tr>
+            <tr>
+              <td>orderController.js:221</td>
+              <td>Ghi log lỗi khi xử lý coupon thất bại</td>
+              <td>Nhánh catch nội bộ của coupon được thiết kế để bỏ qua lỗi coupon và tiếp tục tạo đơn; test chưa làm query coupon reject.</td>
+              <td>Reject query tra coupon, xác nhận đơn vẫn được tạo không áp dụng giảm giá và transaction hoàn tất.</td>
+            </tr>
+            <tr>
+              <td>uploadController.js:19</td>
+              <td>Tạo thư mục upload bằng <code>fs.mkdirSync()</code></td>
+              <td>Thư mục asset đã tồn tại khi Jest nạp controller nên câu lệnh khởi tạo không chạy.</td>
+              <td>Nạp module trong isolation với mock <code>fs.existsSync()</code> trả false; xác nhận <code>mkdirSync</code> được gọi với tùy chọn recursive.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Các branch outcome chưa được thực thi (21)</h2>
+      <p class="muted">Branch coverage đo từng outcome true/false hoặc từng vế ngắn mạch (short-circuit). Những outcome dưới đây chưa được hit trong lần chạy hiện tại.</p>
+      <div class="table-wrap">
+        <table class="detail-table">
+          <thead><tr><th>Tệp / dòng</th><th>Outcome chưa chạy</th><th>Lý do</th><th>Gợi ý test</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>authController.js:133</td>
+              <td><code>if (transaction)</code> → false, không rollback</td>
+              <td>Đăng ký lỗi hiện được tạo sau khi transaction đã khởi tạo; chưa kiểm tra lỗi kết nối trước thời điểm đó.</td>
+              <td>Mock <code>connectDB</code> reject trước khi tạo transaction; xác nhận trả 500 và không gọi rollback trên transaction không tồn tại.</td>
+            </tr>
+            <tr>
+              <td>cartController.js:24</td>
+              <td><code>if (!pool)</code> trong <code>getCartId</code> → true</td>
+              <td>Không thể tới helper với pool rỗng qua các API hiện tại vì caller đã return sớm.</td>
+              <td>Giống statement ở dòng 25: kiểm thử helper trực tiếp sau khi tách phù hợp, hoặc refactor bỏ nhánh phòng vệ không thể tới.</td>
+            </tr>
+            <tr>
+              <td>cartController.js:177</td>
+              <td><code>if (!pool)</code> trong <code>removeCartItem</code> → true</td>
+              <td>Ca hiện tại chỉ dùng pool hợp lệ.</td>
+              <td>Mock <code>connectDB</code> resolve null khi gọi <code>removeCartItem</code>.</td>
+            </tr>
+            <tr>
+              <td>orderController.js:145</td>
+              <td>Validation <code>listItems</code> → true</td>
+              <td>Không có test thực sự truyền list thiếu/rỗng; test “no selected product” hiện dùng list hợp lệ.</td>
+              <td>Bổ sung input thiếu và mảng rỗng; mỗi trường hợp xác nhận rollback.</td>
+            </tr>
+            <tr>
+              <td>orderController.js:191</td>
+              <td><code>couponResult.recordset.length &gt; 0</code> → false</td>
+              <td>Luồng tạo đơn có coupon hiện chỉ mô phỏng coupon tồn tại.</td>
+              <td>Trả <code>recordset: []</code> cho truy vấn coupon; xác nhận đơn vẫn tạo với tổng ban đầu.</td>
+            </tr>
+            <tr>
+              <td>orderController.js:198</td>
+              <td>Điều kiện coupon còn hiệu lực và đủ điều kiện → false</td>
+              <td>Ca hiện tại dùng coupon đang hiệu lực, còn lượt và đạt giá trị tối thiểu.</td>
+              <td>Thêm coupon chưa bắt đầu/đã hết hạn, hết lượt hoặc đơn dưới mức tối thiểu; xác nhận không giảm và không trừ lượt.</td>
+            </tr>
+            <tr>
+              <td>orderController.js:202</td>
+              <td><code>coupon.LoaiGiamGia === 'Percentage'</code> → false</td>
+              <td>Chưa chạy nhánh loại giảm giá cố định trong <code>createOrder</code>.</td>
+              <td>Dùng coupon <code>Fixed</code> hợp lệ trong ca tạo đơn.</td>
+            </tr>
+            <tr>
+              <td>orderController.js:210</td>
+              <td><code>discountAmount &gt; totalAmount</code> → true</td>
+              <td>Giá trị giảm hiện tại không vượt tổng giỏ hàng.</td>
+              <td>Dùng discount cố định lớn hơn tổng giỏ; kiểm tra giá trị giảm bị giới hạn.</td>
+            </tr>
+            <tr>
+              <td>orderController.js:332</td>
+              <td><code>if (transaction)</code> → false</td>
+              <td>Transaction được tạo trước khối <code>try</code>, nên mọi lỗi lọt vào <code>catch</code> đều đã có transaction; outcome false không thể xảy ra theo cấu trúc hiện tại.</td>
+              <td>Không cần ép test nhân tạo. Nếu muốn branch coverage 100%, cân nhắc đưa khởi tạo transaction vào phạm vi xử lý lỗi hoặc bỏ guard dư thừa.</td>
+            </tr>
+            <tr>
+              <td>productController.js:362</td>
+              <td><code>bt.soLuongTon || 0</code> dùng giá trị mặc định</td>
+              <td>Biến thể test đều có tồn kho truthy.</td>
+              <td>Tạo biến thể thiếu <code>soLuongTon</code> hoặc bằng 0; xác nhận tham số insert là 0.</td>
+            </tr>
+            <tr>
+              <td>productController.js:516</td>
+              <td>Không cập nhật biến thể khi <code>bienThe</code> thiếu/không phải mảng</td>
+              <td>Test cập nhật hiện luôn gửi mảng biến thể.</td>
+              <td>Gọi update với <code>bienThe</code> undefined hoặc object; xác nhận chỉ cập nhật thông tin sản phẩm.</td>
+            </tr>
+            <tr>
+              <td>uploadController.js:18</td>
+              <td><code>!fs.existsSync(uploadsDir)</code> → true</td>
+              <td>Thư mục tồn tại trên workspace nên nhánh tạo thư mục bị bỏ qua.</td>
+              <td>Mock filesystem khi import controller để giả lập thư mục chưa tồn tại và xác nhận <code>mkdirSync</code>.</td>
+            </tr>
+            <tr>
+              <td>userController.js:106</td>
+              <td>Rollback guard trong <code>addAddress</code> → false</td>
+              <td>Chưa mô phỏng lỗi <code>connectDB</code> trước khi transaction được gán.</td>
+              <td>Cho <code>connectDB</code> reject; xác nhận lỗi được trả về mà không gọi rollback.</td>
+            </tr>
+            <tr>
+              <td>userController.js:146</td>
+              <td>Rollback guard trong <code>setDefaultAddress</code> → false</td>
+              <td>Tương tự <code>addAddress</code>, chưa có lỗi xảy ra trước khi transaction được tạo.</td>
+              <td>Cho <code>connectDB</code> reject trước khi tạo transaction.</td>
+            </tr>
+            <tr>
+              <td>userController.js:375</td>
+              <td>Rollback guard trong <code>cancelOrder</code> → false</td>
+              <td>Pool và transaction được khởi tạo trước <code>try</code>; nhánh catch không thể chạy với transaction chưa có.</td>
+              <td>Không nên ép bằng mock không thực tế; nếu cần 100%, xem xét đưa khởi tạo vào <code>try</code> hoặc bỏ guard không cần thiết.</td>
+            </tr>
+            <tr>
+              <td>admin/couponController.js:135</td>
+              <td><code>MoTa || ''</code> dùng chuỗi mặc định</td>
+              <td>Ca tạo coupon thành công hiện có mô tả không rỗng.</td>
+              <td>Bỏ <code>MoTa</code> hoặc truyền chuỗi rỗng; xác nhận tham số SQL nhận <code>''</code>.</td>
+            </tr>
+            <tr>
+              <td>admin/couponController.js:138</td>
+              <td><code>DonHangToiThieu || 0</code> dùng giá trị mặc định</td>
+              <td>Ca hiện tại truyền mức tối thiểu khác 0.</td>
+              <td>Bỏ trường hoặc truyền 0; xác nhận tham số SQL nhận 0.</td>
+            </tr>
+            <tr>
+              <td>admin/orderController.js:76</td>
+              <td><code>req.body || {}</code> dùng object dự phòng</td>
+              <td>Test thiếu trạng thái vẫn truyền body là object rỗng.</td>
+              <td>Gọi với body null hoặc undefined; xác nhận trả HTTP 400 thay vì lỗi destructuring.</td>
+            </tr>
+            <tr>
+              <td>admin/reportController.js:232</td>
+              <td><code>row.Revenue || 0</code> khi cộng tổng doanh thu</td>
+              <td>Rows hiện đều có <code>Revenue</code> khác 0.</td>
+              <td>Trả row có Revenue bằng 0/undefined; xác nhận tổng vẫn là số hợp lệ.</td>
+            </tr>
+            <tr>
+              <td>admin/reportController.js:233</td>
+              <td><code>row.OrderCount || 0</code> khi cộng số đơn</td>
+              <td>Rows hiện đều có <code>OrderCount</code> khác 0.</td>
+              <td>Trả row có OrderCount bằng 0/undefined và xác nhận tổng số đơn.</td>
+            </tr>
+            <tr>
+              <td>admin/reportController.js:236</td>
+              <td><code>row.Revenue || 0</code> khi tạo chart data</td>
+              <td>Chart hiện chỉ kiểm tra row có doanh thu truthy.</td>
+              <td>Trả row Revenue bằng 0/undefined; xác nhận điểm biểu đồ có value bằng 0.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Phạm vi kiểm thử</h2>
+      <div class="scope">
+        <div>
+          <strong>Controllers (10 tệp)</strong>
+          <ul>
+            <li>Auth: đăng ký, đăng nhập, OTP và đặt lại mật khẩu</li>
+            <li>Product: đọc/lọc, CRUD quản trị, biến thể và transaction</li>
+            <li>Cart, order, coupon, review, user và upload</li>
+            <li>Admin: đơn hàng và báo cáo doanh thu</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Middleware (2 tệp)</strong>
+          <ul>
+            <li>JWT thiếu/sai/hợp lệ</li>
+            <li>Quyền Admin, quyền bị từ chối và alias vai trò</li>
+            <li>Nhánh lỗi DB, rollback, coupon, tồn kho và OTP</li>
+            <li>Kiểm tra dữ liệu trả về và mã trạng thái HTTP</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Ghi chú kết quả</h2>
+      <p class="callout">
+        Coverage cao nhất ghi nhận ở lần chạy trước: 98.88% statements, 94.08% branches, 100% functions. Lần chạy toàn bộ hiện tại đạt 98.32%, 93.52%, 100%; có 3 test fail trong hai suite auth/user. Các lỗi chi tiết và hướng sửa được liệt kê ở phía trên.
+      </p>
+      <p class="muted">Khởi động <code>npm run test:report</code> rồi mở URL localhost được in trong terminal. Nút “Chạy toàn bộ test suite” chạy Jest và cập nhật số liệu hiện tại, danh sách suite cùng coverage. Mức cao nhất được lưu trong trình duyệt này.</p>
+      <a class="button" href="../coverage/lcov-report/index.html">Mở báo cáo coverage chi tiết</a>
+    </section>
+
+    <section class="card risk" aria-labelledby="dependency-risk-title">
+      <h2 id="dependency-risk-title">Rủi ro dependency: npm audit</h2>
+      <p>
+        Kết quả lần chạy gần nhất của <code>npm audit</code> trên lockfile hiện tại được ghi dưới đây. Đây là cảnh báo bảo mật dependency, không phải test case thất bại.
+      </p>
+      <div class="risk-counts" aria-label="Số lượng theo mức độ">
+        <span>Toàn cây: 22 Moderate</span>
+        <span>Toàn cây: 4 High</span>
+        <span>Toàn cây: 1 Critical</span>
+        <span>Toàn cây: 27 findings</span>
+        <span>Production-only: 4 Moderate</span>
+        <span>Production-only: 4 High</span>
+        <span>Production-only: 1 Critical</span>
+        <span>Production-only: 9 findings</span>
+      </div>
+      <p><strong>Cách hiểu số liệu:</strong> 27 là findings theo package trong dependency tree, không phải 27 lỗi bảo mật độc lập. Một package có thể khớp nhiều GitHub Security Advisories (GHSA); các package kế thừa trong Jest cũng bị tính riêng. <code>npm audit --omit=dev</code> tách ra 9 findings trong cây production; 18 findings còn lại thuộc toolchain test/dev.</p>
+      <p><strong>Trạng thái:</strong> Chưa remediation. Không chạy <code>npm audit fix</code> hay nâng cấp dependency trong yêu cầu này.</p>
+    </section>
+
+    <section class="card">
+      <h2>Production dependencies: rủi ro, mức ảnh hưởng và cách xử lý</h2>
+      <p class="muted">Phiên bản dưới đây lấy từ <code>npm ls</code>. “Mức ảnh hưởng” đánh giá theo cách ứng dụng hiện dùng package; severity của advisory vẫn được nêu riêng và không tự động đồng nghĩa với khả năng khai thác trong cấu hình này.</p>
+      <div class="table-wrap">
+        <table class="detail-table audit-table">
+          <thead><tr><th>Package / phiên bản hiện tại</th><th>Advisory / mức</th><th>Ảnh hưởng nếu chưa sửa và độ phơi lộ hiện tại</th><th>Cách xử lý đề xuất</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>body-parser 2.2.1</strong><br>Trực tiếp; middleware toàn cục</td>
+              <td>
+                <span class="severity-high">HIGH (package)</span>
+                <details><summary>2 advisory khớp</summary>
+                  <ul class="advisories">
+                    <li><a href="https://github.com/advisories/GHSA-v422-hmwv-36x6" target="_blank" rel="noopener noreferrer">GHSA-v422-hmwv-36x6</a> — limit không hợp lệ có thể vô hiệu hóa giới hạn kích thước, dẫn tới DoS; LOW, body-parser &lt;2.3.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-27r3-jxmh-p828" target="_blank" rel="noopener noreferrer">GHSA-27r3-jxmh-p828</a> — byte dư sau compressed request body có thể gây DoS; HIGH, body-parser &lt;2.4.0.</li>
+                  </ul>
+                </details>
+              </td>
+              <td><strong>Ảnh hưởng dự án: Cao nếu API public.</strong> Server áp dụng body-parser cho tất cả route; request độc hại có thể làm tăng CPU/tài nguyên hoặc làm gián đoạn API.</td>
+              <td>Nâng body-parser lên bản 2.x đã vá (tối thiểu 2.4.0 theo dải advisory), cập nhật lockfile; kiểm tra giới hạn body/compression và thử lại JSON + URL-encoded endpoints.</td>
+            </tr>
+            <tr>
+              <td><strong>multer 2.0.2</strong><br>Trực tiếp; upload ảnh</td>
+              <td>
+                <span class="severity-high">HIGH (package)</span>
+                <details><summary>9 advisory khớp</summary>
+                  <ul class="advisories">
+                    <li><a href="https://github.com/advisories/GHSA-xf7r-hgr6-v32p" target="_blank" rel="noopener noreferrer">GHSA-xf7r-hgr6-v32p</a> — cleanup không đầy đủ; HIGH, &lt;2.1.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-v52c-386h-88mc" target="_blank" rel="noopener noreferrer">GHSA-v52c-386h-88mc</a> — cạn kiệt tài nguyên; HIGH, &lt;2.1.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-5528-5vmv-3xc2" target="_blank" rel="noopener noreferrer">GHSA-5528-5vmv-3xc2</a> — uncontrolled recursion gây DoS; HIGH, &lt;2.1.1.</li>
+                    <li><a href="https://github.com/advisories/GHSA-72gw-mp4g-v24j" target="_blank" rel="noopener noreferrer">GHSA-72gw-mp4g-v24j</a> — field name multipart lồng sâu gây DoS; HIGH, &lt;2.2.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-3p4h-7m6x-2hcm" target="_blank" rel="noopener noreferrer">GHSA-3p4h-7m6x-2hcm</a> — cleanup không đầy đủ khi upload bị ngắt; MODERATE, &lt;2.2.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-wc9g-mqfw-jrwm" target="_blank" rel="noopener noreferrer">GHSA-wc9g-mqfw-jrwm</a> — multipart field name được tạo thủ công gây DoS; HIGH, &lt;2.3.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-qvfw-j98x-7q72" target="_blank" rel="noopener noreferrer">GHSA-qvfw-j98x-7q72</a> — race bất đồng bộ có thể bypass file-size limit; LOW, &lt;2.3.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-535w-7cp7-47q4" target="_blank" rel="noopener noreferrer">GHSA-535w-7cp7-47q4</a> — array index quá lớn trong field name gây DoS; HIGH, &lt;2.3.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-q7qp-rjg7-q26m" target="_blank" rel="noopener noreferrer">GHSA-q7qp-rjg7-q26m</a> — fileFilter đang chờ sau khi request đóng có thể gây DoS; HIGH, &lt;2.5.0.</li>
+                  </ul>
+                </details>
+              </td>
+              <td><strong>Ảnh hưởng dự án: Trung bình, cần ưu tiên vá.</strong> Hai route upload có <code>adminMiddleware</code> chạy trước Multer, nên không phải endpoint upload public. Rủi ro còn lại là admin bị chiếm quyền hoặc request upload được admin xác thực; limit 5MB/10 file hiện tại không loại bỏ các lỗi parser/cleanup.</td>
+              <td>Nâng lên Multer 2.x đã vá (tối thiểu 2.5.0 theo dải advisory); kiểm thử upload đơn/nhiều file, giới hạn kích thước, fileFilter, request bị ngắt và xác nhận middleware Admin vẫn chạy trước upload.</td>
+            </tr>
+            <tr>
+              <td><strong>nodemailer 7.0.11</strong><br>Trực tiếp; quên mật khẩu</td>
+              <td>
+                <span class="severity-high">HIGH (package)</span>
+                <details><summary>20 advisory khớp</summary>
+                  <ul class="advisories">
+                    <li><a href="https://github.com/advisories/GHSA-c7w3-x93f-qmm8" target="_blank" rel="noopener noreferrer">GHSA-c7w3-x93f-qmm8</a> — SMTP command injection qua <code>envelope.size</code>; LOW, &lt;8.0.4.</li>
+                    <li><a href="https://github.com/advisories/GHSA-vvjj-xcjg-gr5g" target="_blank" rel="noopener noreferrer">GHSA-vvjj-xcjg-gr5g</a> — CRLF injection trong transport name/EHLO; MODERATE, ≤8.0.4.</li>
+                    <li><a href="https://github.com/advisories/GHSA-268h-hp4c-crq3" target="_blank" rel="noopener noreferrer">GHSA-268h-hp4c-crq3</a> — CRLF/header injection qua List-* comments; MODERATE, ≤8.0.8.</li>
+                    <li><a href="https://github.com/advisories/GHSA-wqvq-jvpq-h66f" target="_blank" rel="noopener noreferrer">GHSA-wqvq-jvpq-h66f</a> — jsonTransport có thể bỏ qua cờ chặn truy cập file/URL; MODERATE, ≤8.0.8.</li>
+                    <li><a href="https://github.com/advisories/GHSA-p6gq-j5cr-w38f" target="_blank" rel="noopener noreferrer">GHSA-p6gq-j5cr-w38f</a> — raw option có thể dẫn tới arbitrary file read/SSRF; HIGH, ≤9.0.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-8m3c-c648-2xjj" target="_blank" rel="noopener noreferrer">GHSA-8m3c-c648-2xjj</a> — legacy <code>resolveContent()</code> bypass cờ file/URL; MODERATE, ≤9.1.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-wmmp-3585-3rmp" target="_blank" rel="noopener noreferrer">GHSA-wmmp-3585-3rmp</a> — IDN/Punycode bypass allow-list domain; MODERATE, &lt;9.1.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-2x7j-588g-ccc2" target="_blank" rel="noopener noreferrer">GHSA-2x7j-588g-ccc2</a> — address parser O(n²), DoS qua danh sách địa chỉ; HIGH, &lt;9.1.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-cc9r-2j5m-2m83" target="_blank" rel="noopener noreferrer">GHSA-cc9r-2j5m-2m83</a> — parse comment sai có thể bypass xác thực recipient domain; MODERATE, &lt;9.1.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-6vj9-mwq6-2f5v" target="_blank" rel="noopener noreferrer">GHSA-6vj9-mwq6-2f5v</a> — DNS cache dùng lại TLS servername, có nguy cơ lộ SMTP credentials giữa tenant; MODERATE, &lt;10.0.2.</li>
+                    <li><a href="https://github.com/advisories/GHSA-8vvx-rff5-p5rq" target="_blank" rel="noopener noreferrer">GHSA-8vvx-rff5-p5rq</a> — recipient array lồng sâu gây stack-exhaustion DoS; MODERATE, &lt;10.0.2.</li>
+                    <li><a href="https://github.com/advisories/GHSA-v53p-9fqp-m79j" target="_blank" rel="noopener noreferrer">GHSA-v53p-9fqp-m79j</a> — quadratic backtracking trong address parser gây DoS; HIGH, ≤10.0.5.</li>
+                    <li><a href="https://github.com/advisories/GHSA-r7g4-qg5f-qqm2" target="_blank" rel="noopener noreferrer">GHSA-r7g4-qg5f-qqm2</a> — xác minh TLS certificate sai khi lấy OAuth2 token; HIGH, ≤8.0.7.</li>
+                    <li><a href="https://github.com/advisories/GHSA-39m8-27wv-hr27" target="_blank" rel="noopener noreferrer">GHSA-39m8-27wv-hr27</a> — DKIM header unfolding O(n²), DoS khi ký mail; MODERATE, ≤10.0.9.</li>
+                    <li><a href="https://github.com/advisories/GHSA-8c8m-p3m8-cjg8" target="_blank" rel="noopener noreferrer">GHSA-8c8m-p3m8-cjg8</a> — nested comment parse thành recipient ngoài ý muốn; MODERATE, &lt;10.1.4.</li>
+                    <li><a href="https://github.com/advisories/GHSA-m943-m63m-w62w" target="_blank" rel="noopener noreferrer">GHSA-m943-m63m-w62w</a> — dấu chấm phẩy trong quoted comment có thể đổi địa chỉ recipient; MODERATE, &lt;10.1.4.</li>
+                    <li><a href="https://github.com/advisories/GHSA-85x2-q946-cp5h" target="_blank" rel="noopener noreferrer">GHSA-85x2-q946-cp5h</a> — dấu <code>&gt;</code> trong quoted local-part làm sai recipient domain; MODERATE, &lt;10.1.4.</li>
+                    <li><a href="https://github.com/advisories/GHSA-4ffr-jq9g-5ffx" target="_blank" rel="noopener noreferrer">GHSA-4ffr-jq9g-5ffx</a> — regex SMTP AUTH có thể backtrack O(n²), DoS; MODERATE, ≤10.0.12.</li>
+                    <li><a href="https://github.com/advisories/GHSA-g73g-hqqh-jr95" target="_blank" rel="noopener noreferrer">GHSA-g73g-hqqh-jr95</a> — RFC 5322 comment trong địa chỉ không được loại bỏ; MODERATE, ≤10.0.12.</li>
+                    <li><a href="https://github.com/advisories/GHSA-4g23-2xm8-66gc" target="_blank" rel="noopener noreferrer">GHSA-4g23-2xm8-66gc</a> — SMTP reply parsing O(n²), DoS qua server/MITM độc hại; MODERATE, ≤10.0.9.</li>
+                  </ul>
+                </details>
+              </td>
+              <td><strong>Ảnh hưởng dự án: Trung bình, phụ thuộc email input/config.</strong> Route quên mật khẩu public; app truyền email người dùng làm recipient, nên lỗi parser/recipient cần chú ý. Tuy nhiên code hiện truyền các tùy chọn mail thông thường, không dùng <code>raw</code> hay <code>jsonTransport</code>; các advisory file-read/SSRF tương ứng chưa thấy đường gọi trực tiếp trong controller. Rủi ro DoS/recipient parsing vẫn cần xử lý.</td>
+              <td>Npm audit hiện đề xuất <code>nodemailer@10.6.4</code> (major upgrade; các dải advisory cần &gt;10.1.3). Lập thay đổi migration riêng, kiểm tra breaking changes, SMTP/Gmail auth, địa chỉ nhận và luồng forgot-password trước khi phát hành.</td>
+            </tr>
+            <tr>
+              <td><strong>proxy-addr 2.0.7</strong><br>Transitive: Express</td>
+              <td>
+                <span class="severity-critical">CRITICAL · CVSS 9.1</span>
+                <details><summary>1 advisory</summary>
+                  <ul class="advisories"><li><a href="https://github.com/advisories/GHSA-jqcg-44mw-7w3h" target="_blank" rel="noopener noreferrer">GHSA-jqcg-44mw-7w3h</a> — IP spoofing qua IPv4-mapped IPv6 trusted subnet; proxy-addr &lt;2.0.8.</li></ul>
+                </details>
+              </td>
+              <td><strong>Ảnh hưởng dự án hiện tại: Thấp–trung bình, nhưng ưu tiên vá cao.</strong> Advisory tác động đến xác định IP khi dùng trust-proxy subnet. Không tìm thấy <code>app.set('trust proxy', ...)</code> trong <code>server.js</code>, nên chưa có bằng chứng luồng cấu hình dễ bị khai thác; nếu triển khai sau reverse proxy và bật trust proxy, IP giả có thể làm sai kiểm soát/chính sách dựa trên IP.</td>
+              <td>Nâng dependency chain lên proxy-addr ≥2.0.8 thông qua bản Express/router tương thích; không thêm pin transitive tùy tiện. Kiểm tra cấu hình reverse proxy và test <code>req.ip</code>/<code>req.ips</code> sau nâng cấp.</td>
+            </tr>
+            <tr>
+              <td><strong>path-to-regexp 8.3.0</strong><br>Transitive: Express → router</td>
+              <td>
+                <span class="severity-high">HIGH (package)</span>
+                <details><summary>2 advisory khớp</summary>
+                  <ul class="advisories">
+                    <li><a href="https://github.com/advisories/GHSA-j3q9-mxjg-w52f" target="_blank" rel="noopener noreferrer">GHSA-j3q9-mxjg-w52f</a> — DoS qua sequential optional groups; HIGH, &lt;8.4.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-27v5-c462-wpq7" target="_blank" rel="noopener noreferrer">GHSA-27v5-c462-wpq7</a> — ReDoS qua multiple wildcards; MODERATE, &lt;8.4.0.</li>
+                  </ul>
+                </details>
+              </td>
+              <td><strong>Ảnh hưởng dự án hiện tại: Trung bình có điều kiện.</strong> Có thể tiêu thụ CPU khi URL khớp route pattern bị ảnh hưởng. Các route hiện thấy dùng pattern API thông thường; cần xác minh toàn bộ route trước khi kết luận endpoint cụ thể bị khai thác.</td>
+              <td>Nâng Express/router theo phiên bản tương thích đưa path-to-regexp lên ≥8.4.0; rà soát route wildcard/optional groups và gửi URL biên trong smoke test.</td>
+            </tr>
+            <tr>
+              <td><strong>qs 6.14.0</strong><br>Transitive: body-parser</td>
+              <td>
+                <span class="severity-moderate">MODERATE (package)</span>
+                <details><summary>5 advisory khớp</summary>
+                  <ul class="advisories">
+                    <li><a href="https://github.com/advisories/GHSA-w7fw-mjwx-w883" target="_blank" rel="noopener noreferrer">GHSA-w7fw-mjwx-w883</a> — arrayLimit bypass khi parse comma; LOW, ≤6.14.1.</li>
+                    <li><a href="https://github.com/advisories/GHSA-6rw7-vpxm-498p" target="_blank" rel="noopener noreferrer">GHSA-6rw7-vpxm-498p</a> — bracket notation có thể dẫn tới memory exhaustion; MODERATE, &lt;6.14.1.</li>
+                    <li><a href="https://github.com/advisories/GHSA-q8mj-m7cp-5q26" target="_blank" rel="noopener noreferrer">GHSA-q8mj-m7cp-5q26</a> — stringify comma-format với phần tử null/undefined có thể gây TypeError/DoS; MODERATE, ≤6.15.1.</li>
+                    <li><a href="https://github.com/advisories/GHSA-4mjr-xmp4-gh2g" target="_blank" rel="noopener noreferrer">GHSA-4mjr-xmp4-gh2g</a> — attacker-controlled isBuffer có thể gây DoS; MODERATE, &lt;6.16.0.</li>
+                    <li><a href="https://github.com/advisories/GHSA-6pq8-jhm2-2vcw" target="_blank" rel="noopener noreferrer">GHSA-6pq8-jhm2-2vcw</a> — stringify comma-format có thể ném uncaught TypeError; MODERATE, ≤6.16.0.</li>
+                  </ul>
+                </details>
+              </td>
+              <td><strong>Ảnh hưởng dự án: Trung bình.</strong> Server bật <code>bodyParser.urlencoded({ extended: true })</code> toàn cục, nên input URL-encoded do client gửi đi vào parser extended. Các lỗi parse có thể gây tiêu thụ bộ nhớ hoặc lỗi xử lý; một số advisory chỉ liên quan stringify và phụ thuộc code path cụ thể.</td>
+              <td>Nâng body-parser để kéo qs đã vá (&gt;6.16.0 theo dải hiện tại); ưu tiên cập nhật qua dependency cha. Kiểm thử URL-encoded input lồng sâu và xác nhận parser limits.</td>
+            </tr>
+            <tr>
+              <td><strong>uuid 8.3.2</strong><br>Transitive: mssql → tedious → @azure/identity → @azure/msal-node</td>
+              <td>
+                <span class="severity-moderate">MODERATE</span>
+                <details><summary>1 advisory</summary>
+                  <ul class="advisories"><li><a href="https://github.com/advisories/GHSA-w5hq-g745-h8pq" target="_blank" rel="noopener noreferrer">GHSA-w5hq-g745-h8pq</a> — thiếu buffer bounds check trong UUID v3/v5/v6 khi truyền buffer; uuid &lt;11.1.1.</li></ul>
+                </details>
+              </td>
+              <td><strong>Ảnh hưởng dự án hiện tại: Thấp/gián tiếp.</strong> DB config dùng SQL username/password; không thấy cấu hình Azure AD auth. Advisory cần đường gọi UUID version bị ảnh hưởng với buffer; chưa có bằng chứng input không tin cậy đi tới call đó.</td>
+              <td>Nâng mssql/tedious/Azure identity chain theo bản tương thích thay vì thêm uuid trực tiếp; xác nhận dependency tree đưa uuid lên ≥11.1.1 và kiểm thử kết nối SQL hiện tại.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Development/test toolchain: Jest và glob</h2>
+      <p>
+        <strong>glob 7.2.3</strong> là nguyên nhân gốc của 18 findings MODERATE được lan truyền tới các package Jest (không nằm trong production tree): <code>@jest/core</code>, <code>@jest/expect</code>, <code>@jest/globals</code>, <code>@jest/reporters</code>, <code>@jest/transform</code>, <code>babel-jest</code>, <code>babel-plugin-istanbul</code>, <code>create-jest</code>, <code>jest</code>, <code>jest-circus</code>, <code>jest-cli</code>, <code>jest-config</code>, <code>jest-resolve-dependencies</code>, <code>jest-runner</code>, <code>jest-runtime</code>, <code>jest-snapshot</code> và <code>test-exclude</code>.
+      </p>
+      <p>
+        <a href="https://github.com/advisories/GHSA-c6wh-w8c3-cv3g" target="_blank" rel="noopener noreferrer">GHSA-c6wh-w8c3-cv3g</a> báo glob ≤14.0.5 có thể âm thầm bỏ qua absolute ignore pattern khi root/cwd chứa braces. Tác động trực tiếp là lọc file/ignore trong tooling có thể sai, làm thay đổi test discovery/coverage; không trực tiếp ảnh hưởng request production của khách hàng.
+      </p>
+      <p><strong>Cách xử lý:</strong> Nâng Jest/toolchain lên bản được duy trì có dependency glob đã vá và kiểm tra lại test discovery, coverage, snapshot. Audit resolver hiện gợi ý <code>jest@25.0.0</code> như một major fix trong khi dự án đang dùng Jest 29.7.0; đây là downgrade lớn, không nên áp dụng máy móc. Không dùng <code>npm audit fix --force</code> trước khi có kế hoạch tương thích.</p>
+    </section>
+
+    <section class="card">
+      <h2>Kế hoạch remediation an toàn</h2>
+      <ol class="steps">
+        <li><strong>Ưu tiên production:</strong> vá body-parser, Multer và Express dependency chain trước; Nodemailer cần thay đổi major có kiểm thử riêng. Với transitive package (<code>proxy-addr</code>, <code>path-to-regexp</code>, <code>qs</code>, <code>uuid</code>), cập nhật dependency cha tương thích, không pin cưỡng bức package con khi chưa xác nhận.</li>
+        <li><strong>Giữ tương thích:</strong> package ranges theo audit hiện tại: body-parser ≥2.4.0, Multer ≥2.5.0, proxy-addr ≥2.0.8, path-to-regexp ≥8.4.0, qs &gt;6.16.0, uuid ≥11.1.1. Nodemailer cần &gt;10.1.3; audit báo bản sửa 10.6.4 và đây là major upgrade từ nhánh 7.x.</li>
+        <li><strong>Jest riêng:</strong> chọn phiên bản Jest/toolchain có glob đã vá; review major upgrades và xác nhận tất cả test/coverage vẫn chạy. Tránh nhận fix downgrade tự động nếu chưa thử nghiệm.</li>
+        <li><strong>Rà soát ứng dụng:</strong> kiểm tra URL-encoded parser, upload với multipart lỗi/request bị ngắt, SMTP recipient/auth, reverse-proxy/trust-proxy và SQL auth. Ưu tiên giảm exposure bằng auth/limits nhưng không xem đó là thay thế cho nâng bản vá.</li>
+        <li><strong>Kiểm chứng:</strong> cập nhật manifest và lockfile trong thay đổi riêng; chạy <code>npm test</code>, build/start, smoke test các luồng auth/upload/DB; cuối cùng chạy lại <code>npm audit</code> và <code>npm audit --omit=dev</code>, xác nhận findings đã hết hoặc ghi rõ phần được chấp nhận/rủi ro còn lại.</li>
+      </ol>
+      <p class="muted">Đánh giá trên dựa vào audit metadata và cách package được gọi trong source; chưa thay package, chưa chạy remediation, và không thay thế kiểm thử trên môi trường triển khai thực tế.</p>
+    </section>
+
+    <footer>
+      Tạo ngày 07/12/2026 · Công cụ: Jest 29 + Istanbul · Môi trường kiểm thử dùng mock, không kết nối SQL Server thật.
+    </footer>
+  </main>
+  <script>
+    (function () {
+      const bestKey = 'anh-men-store-whitebox-best';
+      const latestKey = 'anh-men-store-whitebox-latest';
+      const startingBest = { statements: 98.88, branches: 94.08, functions: 100 };
+      const runButton = document.getElementById('run-tests-button');
+      const runMessage = document.getElementById('run-message');
+
+      function readStorage(key) {
+        try {
+          return JSON.parse(localStorage.getItem(key) || 'null');
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function formatPercent(value) {
+        return `${Number(value).toFixed(2).replace(/\.?0+$/, '')}%`;
+      }
+
+      function renderBest(best) {
+        document.getElementById('best-statements-value').textContent = formatPercent(best.statements);
+        document.getElementById('best-branches-value').textContent = formatPercent(best.branches);
+        document.getElementById('best-functions-value').textContent = formatPercent(best.functions);
+      }
+
+      function renderRun(result) {
+        const overallStatus = document.querySelector('.status');
+        overallStatus.textContent = result.tests.failed > 0
+          ? `Lần chạy gần nhất: ${result.tests.passed}/${result.tests.total} test pass · ${result.suiteTotals.failed}/${result.suiteTotals.total} suite lỗi`
+          : `Lần chạy gần nhất: ${result.tests.passed}/${result.tests.total} test pass · tất cả suite đạt`;
+        overallStatus.classList.toggle('fail', result.tests.failed > 0);
+
+        document.getElementById('current-tests-value').textContent =
+          `${result.tests.passed} / ${result.tests.total}`;
+        const testHint = document.getElementById('current-tests-hint');
+        testHint.textContent = `${result.tests.failed} FAIL · ${result.tests.pending} pending`;
+        testHint.classList.toggle('fail', result.tests.failed > 0);
+
+        document.getElementById('current-suites-value').textContent =
+          `${result.suiteTotals.passed} / ${result.suiteTotals.total}`;
+        const suiteHint = document.getElementById('current-suites-hint');
+        suiteHint.textContent = `${result.suiteTotals.failed} suite có test thất bại`;
+        suiteHint.classList.toggle('fail', result.suiteTotals.failed > 0);
+
+        document.getElementById('current-statements-value').textContent = formatPercent(result.coverage.statements);
+        document.getElementById('current-branches-value').textContent = formatPercent(result.coverage.branches);
+        document.getElementById('current-functions-value').textContent = formatPercent(result.coverage.functions);
+
+        const rows = document.getElementById('suite-results');
+        rows.replaceChildren();
+        result.suites.forEach((suite) => {
+          const row = document.createElement('tr');
+          const statusCell = document.createElement('td');
+          const status = suite.status === 'passed' ? 'PASS' : suite.status.toUpperCase();
+          statusCell.textContent = status;
+          statusCell.className = suite.status === 'passed' ? 'suite-pass' :
+            (suite.status === 'failed' ? 'suite-fail' : 'suite-pending');
+          [suite.file, status, suite.passed, suite.failed, suite.pending].forEach((value, index) => {
+            const cell = index === 1 ? statusCell : document.createElement('td');
+            if (index !== 1) cell.textContent = String(value);
+            row.appendChild(cell);
+          });
+          rows.appendChild(row);
+        });
+
+        const completed = result.completedAt ? new Date(result.completedAt).toLocaleString('vi-VN') : 'vừa xong';
+        document.getElementById('suite-run-info').textContent =
+          `Lần chạy gần nhất: ${completed} · ${result.suiteTotals.total} suites · ${result.tests.total} test cases.`;
+        document.getElementById('test-output').textContent = result.output || 'Jest không ghi output.';
+
+        const best = readStorage(bestKey) || startingBest;
+        const updatedBest = {
+          statements: Math.max(best.statements, result.coverage.statements),
+          branches: Math.max(best.branches, result.coverage.branches),
+          functions: Math.max(best.functions, result.coverage.functions)
+        };
+        renderBest(updatedBest);
+        try {
+          localStorage.setItem(bestKey, JSON.stringify(updatedBest));
+          localStorage.setItem(latestKey, JSON.stringify({
+            completedAt: result.completedAt,
+            tests: result.tests,
+            suiteTotals: result.suiteTotals,
+            suites: result.suites,
+            coverage: result.coverage,
+            output: result.output
+          }));
+        } catch (error) {
+          runMessage.textContent = 'Kết quả đã hiển thị, nhưng trình duyệt không cho phép lưu lịch sử.';
+        }
+      }
+
+      renderBest(readStorage(bestKey) || startingBest);
+      const previousRun = readStorage(latestKey);
+      if (previousRun) renderRun(previousRun);
+
+      runButton.addEventListener('click', async function () {
+        if (window.location.protocol === 'file:') {
+          runMessage.textContent = 'Hãy chạy npm run test:report trong terminal rồi mở URL localhost được in ra.';
+          return;
+        }
+
+        runButton.disabled = true;
+        runButton.textContent = 'Đang chạy toàn bộ test...';
+        runMessage.textContent = 'Jest đang chạy; vui lòng chờ kết quả.';
+        try {
+          const response = await fetch('/api/run-tests', { method: 'POST' });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+          renderRun(result);
+          runMessage.textContent = result.success
+            ? `Hoàn tất: ${result.tests.passed}/${result.tests.total} test pass.`
+            : `Hoàn tất nhưng có lỗi: ${result.tests.failed} test fail trong ${result.suiteTotals.failed} suite. Xem danh sách và output bên dưới.`;
+        } catch (error) {
+          runMessage.textContent = `Không chạy được test: ${error.message}`;
+        } finally {
+          runButton.disabled = false;
+          runButton.textContent = 'Chạy toàn bộ test suite';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
