@@ -34,7 +34,7 @@ npm run setup -- --skip-vscode
 2. Mở `DB.sql` bằng SQL Server Management Studio (hoặc công cụ SQL Server tương đương) và thực thi để tạo database `AnhMenDB` cùng schema/dữ liệu khởi tạo.
 3. Đảm bảo các giá trị `DB_USER`, `DB_PASS`, `DB_SERVER`, `DB_NAME` trong `.env` khớp với SQL Server của bạn. Cấu hình email (`EMAIL_USER`, `EMAIL_PASS`) chỉ cần thiết nếu muốn dùng tính năng gửi OTP qua email.
 4. *QUAN TRỌNG:
-   1. Mở SQL Server Configuration Manager.
+   1. Mở SQL Server Configuration Manager. (Windows + R, nhập: SQLServerManager16.msc / 15.msc)
    2. Vào Protocols for SQLEXPRESS -> bật (Enable) TCP/IP.
    3. Vào TCP/IP Properties -> tab IP Addresses -> mục IPAll: xóa trống TCP Dynamic Ports và điền 1433 vào TCP Port.
    4. Bật dịch vụ SQL Server Browser và Restart lại SQL Server (SQLEXPRESS).
