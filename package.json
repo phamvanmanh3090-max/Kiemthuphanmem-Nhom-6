@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "setup": "node scripts/setup.js",
     "start": "node backend/server/server.js",
     "dev": "nodemon backend/server/server.js",
     "test": "jest --coverage --verbose",
