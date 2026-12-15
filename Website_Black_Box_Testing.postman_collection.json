@@ -1,17 +1,17 @@
 {
   "info": {
     "name": "Website_Black_Box_Testing",
-    "description": "Bo test case kiem thu hop den (Black Box) cho website Anh Men Store. Dung cho hoc cach import va chay Postman Collection / Newman.",
+    "description": "Bo test case kiem thu hop den.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
       "name": "01. Authentication (Xac thuc)",
-      "description": "Cac API dang ky, dang nhap. TC_AUTH_01 dang ky BAT BUOC chua field ConfirmMatKhau.",
+      "description": "Cac API dang ky, dang nhap.",
       "item": [
         {
-          "name": "TC_AUTH_01 - Dang ky tai khoan moi (bat buoc ConfirmMatKhau)",
-          "description": "Expected Result: HTTP 201, tra ve thong tin nguoi dung da tao. Truong ConfirmMatKhau phai trung khop MatKhau de dang ky thanh cong.",
+          "name": "TC_AUTH_01 - Dang ky tai khoan moi",
+          "description": "Expected Result: HTTP 201, tra ve thong tin nguoi dung da tao.",
           "request": {
             "method": "POST",
             "header": [
@@ -54,7 +54,7 @@
         },
         {
           "name": "TC_AUTH_02 - Dang nhap va luu token",
-          "description": "Expected Result: HTTP 200, tra ve token JWT. Script tu dong luu access_token vao bien moi truong.",
+          "description": "Expected Result: HTTP 200, tra ve token JWT. Script tu dong luu access_token.",
           "request": {
             "method": "POST",
             "header": [
@@ -89,6 +89,208 @@
                     "pm.test(\"Response co thong tin user\", function () { var json = pm.response.json(); pm.expect(json).to.have.property(\"user\"); pm.expect(json.user).to.have.property(\"role\"); });",
                     "pm.test(\"Tu dong luu access_token\", function () { var json = pm.response.json(); pm.environment.set(\"access_token\", json.token); console.log(\"access_token da luu:\", json.token.substring(0, 10) + \"...\"); });",
                     "pm.test(\"Ket qua nghiep vu: dang nhap duoc phep\", function () { pm.expect(pm.response.code).to.equal(200); });"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "TC_AUTH_01_01 - Dang ky that bai mat khau khong khop",
+          "description": "Expected Result: HTTP 400, mat khau va confirm khong khop nhau.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\\\"HoTen\\\": \\\"Test User\\\", \\\"Email\\\": \\\"test@example.com\\\", \\\"MatKhau\\\": \\\"Abc123!@@\\\", \\\"ConfirmMatKhau\\\": \\\"matkhauKhac\\\", \\\"SoDienThoai\\\": \\\"0900000000\\\", \\\"DiaChi\\\": \\\"123 Duong Test\\\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                [
+                  "{{base_url}}"
+                ]
+              ],
+              "path": [
+                [
+                  "api"
+                ],
+                [
+                  "auth"
+                ],
+                [
+                  "register"
+                ]
+              ]
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test(\"HTTP status la 400\", function () { pm.response.to.have.status(400); });",
+                    "pm.test(\"Response bao loi mat khau khong khop\", function () { var json = pm.response.json(); pm.expect(json).to.have.property(\"message\"); pm.expect(json.message).to.include(\"khong khop\"); });",
+                    "pm.test(\"Khong tao tai khoan moi\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "TC_AUTH_01_02 - Dang ky that bai thieu field ConfirmMatKhau",
+          "description": "Expected Result: HTTP 400, server yeu cau dau vao day du dau hop (ConfirmMatKhau).",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\\\"HoTen\\\": \\\"Test User\\\", \\\"Email\\\": \\\"test@example.com\\\", \\\"MatKhau\\\": \\\"Abc123!@@\\\", \\\"SoDienThoai\\\": \\\"0900000000\\\", \\\"DiaChi\\\": \\\"123 Duong Test\\\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                [
+                  "{{base_url}}"
+                ]
+              ],
+              "path": [
+                [
+                  "api"
+                ],
+                [
+                  "auth"
+                ],
+                [
+                  "register"
+                ]
+              ]
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test(\"HTTP status la 400\", function () { pm.response.to.have.status(400); });",
+                    "pm.test(\"Response bao loi thieu dau vao\", function () { var json = pm.response.json(); pm.expect(json).to.have.property(\"message\"); pm.expect(json.message).to.include(\"yêu cầu\"); });",
+                    "pm.test(\"Khong tao tai khoan khi dau vao khong day\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "TC_AUTH_02_01 - Dang nhap that bai (sai mat khau)",
+          "description": "Expected Result: HTTP 400, Email hoac mat khau khong dung, khong tra ve token.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\\\"Email\\\": \\\"auto.test@email.com\\\", \\\"MatKhau\\\": \\\"sai_mat_khau\\\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                [
+                  "{{base_url}}"
+                ]
+              ],
+              "path": [
+                [
+                  "api"
+                ],
+                [
+                  "auth"
+                ],
+                [
+                  "login"
+                ]
+              ]
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test(\"HTTP status la 400\", function () { pm.response.to.have.status(400); });",
+                    "pm.test(\"Response bao loi dang nhap\", function () { var json = pm.response.json(); pm.expect(json).to.have.property(\"message\"); pm.expect(json.message).to.include(\"Email hoac mat khau khong dung\"); });",
+                    "pm.test(\"Khong tra ve token khi sai mat khau\", function () { var json = pm.response.json(); pm.expect(json).to.not.have.property(\"token\"); });",
+                    "pm.test(\"Ket qua nghiep vu: tu choi dang nhap\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "TC_AUTH_02_02 - Dang nhap that bai (email khong ton tai)",
+          "description": "Expected Result: HTTP 400, Email hoac mat khau khong dung, khong tra ve token.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\\\"Email\\\": \\\"khong-ton-tai@example.com\\\", \\\"MatKhau\\\": \\\"matkhau123\\\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                [
+                  "{{base_url}}"
+                ]
+              ],
+              "path": [
+                [
+                  "api"
+                ],
+                [
+                  "auth"
+                ],
+                [
+                  "login"
+                ]
+              ]
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test(\"HTTP status la 400\", function () { pm.response.to.have.status(400); });",
+                    "pm.test(\"Response bao loi xac thuc\", function () { var json = pm.response.json(); pm.expect(json).to.have.property(\"message\"); pm.expect(json.message).to.include(\"khong dung\"); });",
+                    "pm.test(\"Khong tra ve token khi email khong ton tai\", function () { var json = pm.response.json(); pm.expect(json).to.not.have.property(\"token\"); });",
+                    "pm.test(\"Ket qua nghiep vu: khong cho phep dang nhap\", function () { pm.expect(pm.response.code).to.equal(400); });"
                   ],
                   "type": "text/javascript"
                 }
