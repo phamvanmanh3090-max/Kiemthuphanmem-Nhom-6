@@ -15,6 +15,7 @@ Thumbs.db
 
 # Bỏ qua các file Markdown (tài liệu)
 *.md
+!black-box-test/README.md
 !postman-automation/README.md
 !.github/modernize/rearchitecture/artifacts/project-structure.md
 !.github/modernize/rearchitecture/artifacts/tech-stack.md

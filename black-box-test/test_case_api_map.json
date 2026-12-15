@@ -1,0 +1,308 @@
+{
+  "M00-TC001": {
+    "collection_request": "00_Setup_Tokens/Login Admin"
+  },
+  "M00-TC002": {
+    "collection_request": "00_Setup_Tokens/Login Customer"
+  },
+  "M00-TC003": {
+    "collection_request": "00_Setup_Tokens/Login Secondary Customer (optional)"
+  },
+  "M01-TC001": {
+    "collection_request": "01_Auth_Register_Login/Register rejects missing fields"
+  },
+  "M01-TC002": {
+    "collection_request": "01_Auth_Register_Login/Register rejects invalid email"
+  },
+  "M01-TC003": {
+    "collection_request": "01_Auth_Register_Login/Register rejects weak password"
+  },
+  "M01-TC004": {
+    "collection_request": "01_Auth_Register_Login/Register rejects mismatched passwords"
+  },
+  "M01-TC005": {
+    "collection_request": "01_Auth_Register_Login/Login rejects invalid email format"
+  },
+  "M01-TC006": {
+    "collection_request": "01_Auth_Register_Login/Register creates a unique test user (opt-in)"
+  },
+  "M02-TC001": {
+    "collection_request": "02_Product_Catalog/Get product master data"
+  },
+  "M02-TC002": {
+    "collection_request": "02_Product_Catalog/List product categories"
+  },
+  "M02-TC003": {
+    "collection_request": "02_Product_Catalog/List products"
+  },
+  "M02-TC004": {
+    "collection_request": "02_Product_Catalog/Get product detail"
+  },
+  "M02-TC005": {
+    "collection_request": "02_Product_Catalog/Get variants by ids"
+  },
+  "M03-TC001": {
+    "collection_request": "03_Product_Admin/Admin product list requires token"
+  },
+  "M03-TC002": {
+    "collection_request": "03_Product_Admin/Admin can list products"
+  },
+  "M03-TC003": {
+    "collection_request": "03_Product_Admin/Secondary customer cannot access admin products"
+  },
+  "M03-TC004": {
+    "collection_request": "03_Product_Admin/Create product rejects missing required fields"
+  },
+  "M03-TC005": {
+    "collection_request": "03_Product_Admin/Read admin products rejects invalid token"
+  },
+  "M03-TC006": {
+    "collection_request": "03_Product_Admin/Read admin product detail rejects missing token"
+  },
+  "M03-TC007": {
+    "collection_request": "03_Product_Admin/Read admin product detail rejects invalid token"
+  },
+  "M03-TC008": {
+    "collection_request": "03_Product_Admin/Create admin product rejects missing token"
+  },
+  "M03-TC009": {
+    "collection_request": "03_Product_Admin/Create admin product rejects invalid token"
+  },
+  "M03-TC010": {
+    "collection_request": "03_Product_Admin/Update admin product rejects missing token"
+  },
+  "M03-TC011": {
+    "collection_request": "03_Product_Admin/Update admin product rejects invalid token"
+  },
+  "M03-TC012": {
+    "collection_request": "03_Product_Admin/Soft-delete admin product rejects missing token"
+  },
+  "M03-TC013": {
+    "collection_request": "03_Product_Admin/Soft-delete admin product rejects invalid token"
+  },
+  "M03-TC014": {
+    "collection_request": "03_Product_Admin/Hard-delete admin product rejects missing token"
+  },
+  "M03-TC015": {
+    "collection_request": "03_Product_Admin/Hard-delete admin product rejects invalid token"
+  },
+  "M03-TC016": {
+    "collection_request": "03_Product_Admin/Upload one image rejects missing token"
+  },
+  "M03-TC017": {
+    "collection_request": "03_Product_Admin/Upload one image rejects invalid token"
+  },
+  "M03-TC018": {
+    "collection_request": "03_Product_Admin/Upload multiple images rejects missing token"
+  },
+  "M03-TC019": {
+    "collection_request": "03_Product_Admin/Upload multiple images rejects invalid token"
+  },
+  "M03-TC020": {
+    "collection_request": "03_Product_Admin/Customer token cannot list admin products"
+  },
+  "M03-TC021": {
+    "collection_request": "03_Product_Admin/Customer token cannot read admin product detail"
+  },
+  "M03-TC022": {
+    "collection_request": "03_Product_Admin/Customer token cannot create admin products"
+  },
+  "M03-TC023": {
+    "collection_request": "03_Product_Admin/Customer token cannot edit admin products"
+  },
+  "M03-TC024": {
+    "collection_request": "03_Product_Admin/Customer token cannot delete admin products"
+  },
+  "M03-TC025": {
+    "collection_request": "03_Product_Admin/Customer token cannot list admin orders"
+  },
+  "M03-TC026": {
+    "collection_request": "03_Product_Admin/Customer token cannot update admin orders"
+  },
+  "M03-TC027": {
+    "collection_request": "03_Product_Admin/Customer token cannot list coupons"
+  },
+  "M03-TC028": {
+    "collection_request": "03_Product_Admin/Customer token cannot read revenue report"
+  },
+  "M03-TC029": {
+    "collection_request": "03_Product_Admin/Customer token cannot upload an image"
+  },
+  "M04-TC001": {
+    "collection_request": "04_Shopping_Cart/Cart requires token"
+  },
+  "M04-TC002": {
+    "collection_request": "04_Shopping_Cart/Get customer cart"
+  },
+  "M04-TC003": {
+    "collection_request": "04_Shopping_Cart/Get cart rejects invalid token"
+  },
+  "M04-TC004": {
+    "collection_request": "04_Shopping_Cart/Add cart item rejects missing token"
+  },
+  "M04-TC005": {
+    "collection_request": "04_Shopping_Cart/Add cart item rejects invalid token"
+  },
+  "M04-TC006": {
+    "collection_request": "04_Shopping_Cart/Merge guest cart rejects missing token"
+  },
+  "M04-TC007": {
+    "collection_request": "04_Shopping_Cart/Merge guest cart rejects invalid token"
+  },
+  "M04-TC008": {
+    "collection_request": "04_Shopping_Cart/Update cart item rejects missing token"
+  },
+  "M04-TC009": {
+    "collection_request": "04_Shopping_Cart/Update cart item rejects invalid token"
+  },
+  "M04-TC010": {
+    "collection_request": "04_Shopping_Cart/Remove cart item rejects missing token"
+  },
+  "M04-TC011": {
+    "collection_request": "04_Shopping_Cart/Remove cart item rejects invalid token"
+  },
+  "M05-TC001": {
+    "collection_request": "05_Checkout_And_Coupon/Coupon check rejects missing input"
+  },
+  "M05-TC002": {
+    "collection_request": "05_Checkout_And_Coupon/Coupon check returns failure for unknown code"
+  },
+  "M05-TC003": {
+    "collection_request": "05_Checkout_And_Coupon/Data-driven coupon cases (run with coupon_cases.csv)"
+  },
+  "M05-TC004": {
+    "collection_request": "05_Checkout_And_Coupon/Create order requires token"
+  },
+  "M05-TC005": {
+    "collection_request": "05_Checkout_And_Coupon/Create order rejects empty selection"
+  },
+  "M05-TC006": {
+    "collection_request": "05_Checkout_And_Coupon/Create order rejects invalid token"
+  },
+  "M06-TC001": {
+    "collection_request": "06_User_Profile/Profile requires token"
+  },
+  "M06-TC002": {
+    "collection_request": "06_User_Profile/Get customer profile"
+  },
+  "M06-TC003": {
+    "collection_request": "06_User_Profile/Read profile rejects invalid token"
+  },
+  "M06-TC004": {
+    "collection_request": "06_User_Profile/Update profile rejects missing token"
+  },
+  "M06-TC005": {
+    "collection_request": "06_User_Profile/Update profile rejects invalid token"
+  },
+  "M06-TC006": {
+    "collection_request": "06_User_Profile/Change password rejects missing token"
+  },
+  "M06-TC007": {
+    "collection_request": "06_User_Profile/Change password rejects invalid token"
+  },
+  "M07-TC001": {
+    "collection_request": "07_Address_Book/Add address requires token"
+  },
+  "M07-TC002": {
+    "collection_request": "07_Address_Book/List addresses through customer profile"
+  },
+  "M07-TC003": {
+    "collection_request": "07_Address_Book/Add address rejects invalid token"
+  },
+  "M07-TC004": {
+    "collection_request": "07_Address_Book/Set default address rejects missing token"
+  },
+  "M07-TC005": {
+    "collection_request": "07_Address_Book/Set default address rejects invalid token"
+  },
+  "M07-TC006": {
+    "collection_request": "07_Address_Book/Delete address rejects missing token"
+  },
+  "M07-TC007": {
+    "collection_request": "07_Address_Book/Delete address rejects invalid token"
+  },
+  "M08-TC001": {
+    "collection_request": "08_User_Orders/Order history requires token"
+  },
+  "M08-TC002": {
+    "collection_request": "08_User_Orders/Get customer order history"
+  },
+  "M08-TC003": {
+    "collection_request": "08_User_Orders/Read order history rejects invalid token"
+  },
+  "M08-TC004": {
+    "collection_request": "08_User_Orders/Cancel order rejects missing token"
+  },
+  "M08-TC005": {
+    "collection_request": "08_User_Orders/Cancel order rejects invalid token"
+  },
+  "M09-TC001": {
+    "collection_request": "09_Admin_Orders/Admin order list requires token"
+  },
+  "M09-TC002": {
+    "collection_request": "09_Admin_Orders/Admin can list orders"
+  },
+  "M09-TC003": {
+    "collection_request": "09_Admin_Orders/Read admin orders rejects invalid token"
+  },
+  "M09-TC004": {
+    "collection_request": "09_Admin_Orders/Update order status rejects missing token"
+  },
+  "M09-TC005": {
+    "collection_request": "09_Admin_Orders/Update order status rejects invalid token"
+  },
+  "M10-TC001": {
+    "collection_request": "10_Coupon_Reports_Reviews/Admin can list coupons"
+  },
+  "M10-TC002": {
+    "collection_request": "10_Coupon_Reports_Reviews/Admin can query revenue report"
+  },
+  "M10-TC003": {
+    "collection_request": "10_Coupon_Reports_Reviews/Admin can query order details report"
+  },
+  "M10-TC004": {
+    "collection_request": "10_Coupon_Reports_Reviews/List reviews for product"
+  },
+  "M10-TC005": {
+    "collection_request": "10_Coupon_Reports_Reviews/Creating a review requires token"
+  },
+  "M10-TC006": {
+    "collection_request": "10_Coupon_Reports_Reviews/Create review rejects invalid token"
+  },
+  "M10-TC007": {
+    "collection_request": "10_Coupon_Reports_Reviews/Read admin coupons rejects missing token"
+  },
+  "M10-TC008": {
+    "collection_request": "10_Coupon_Reports_Reviews/Read admin coupons rejects invalid token"
+  },
+  "M10-TC009": {
+    "collection_request": "10_Coupon_Reports_Reviews/Create admin coupon rejects missing token"
+  },
+  "M10-TC010": {
+    "collection_request": "10_Coupon_Reports_Reviews/Create admin coupon rejects invalid token"
+  },
+  "M10-TC011": {
+    "collection_request": "10_Coupon_Reports_Reviews/Update admin coupon rejects missing token"
+  },
+  "M10-TC012": {
+    "collection_request": "10_Coupon_Reports_Reviews/Update admin coupon rejects invalid token"
+  },
+  "M10-TC013": {
+    "collection_request": "10_Coupon_Reports_Reviews/Delete admin coupon rejects missing token"
+  },
+  "M10-TC014": {
+    "collection_request": "10_Coupon_Reports_Reviews/Delete admin coupon rejects invalid token"
+  },
+  "M10-TC015": {
+    "collection_request": "10_Coupon_Reports_Reviews/Read revenue report rejects missing token"
+  },
+  "M10-TC016": {
+    "collection_request": "10_Coupon_Reports_Reviews/Read revenue report rejects invalid token"
+  },
+  "M10-TC017": {
+    "collection_request": "10_Coupon_Reports_Reviews/Read order report rejects missing token"
+  },
+  "M10-TC018": {
+    "collection_request": "10_Coupon_Reports_Reviews/Read order report rejects invalid token"
+  }
+}

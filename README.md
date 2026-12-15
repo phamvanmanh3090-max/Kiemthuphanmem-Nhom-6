@@ -75,7 +75,29 @@ npm run test:blackbox
 
 Lệnh này chạy collection Postman trong `black-box-test/` bằng Newman và cập nhật báo cáo tại [black-box-test/AnhMen_Full_Report.html](./black-box-test/AnhMen_Full_Report.html). Cần cài dependencies trước bằng `npm run setup`, khởi động SQL Server/backend (`npm start`) và cấu hình tài khoản kiểm thử Admin/Customer trong environment local `postman-automation/environments/AnhMen_Test_Env.postman_environment.json`. Không commit environment này nếu có thông tin đăng nhập.
 
-**Chỉ chạy với database dành riêng cho kiểm thử:** lệnh bật ca đăng ký opt-in; mỗi lần chạy có thể tạo một tài khoản mới trong database và ứng dụng không có API xóa tài khoản. Một số ca có thể bị bỏ qua nếu thiếu dữ liệu đầu vào. Báo cáo hiện cảnh báo collection chưa ánh xạ đầy đủ 102 ca trong CSV nguồn `black-box-test/kiem_thu_hop_den_anh_men_store.csv`; kết quả collection không đồng nghĩa toàn bộ CSV đã được thực thi.
+**Chỉ chạy với database dành riêng cho kiểm thử:** lệnh Newman bật ca đăng ký opt-in; mỗi lần chạy có thể tạo một tài khoản mới trong database và ứng dụng không có API xóa tài khoản. Một số request có thể bị bỏ qua nếu thiếu dữ liệu đầu vào. Đây là luồng chạy collection và báo cáo HTML; để chạy/đối chiếu các ca CSV, dùng runner Python ở phần tiếp theo.
+
+### Chạy CSV test bằng Python
+
+Để đối chiếu từng ca trong `kiem_thu_hop_den_anh_men_store-v2.csv` với request và expected response trong Postman collection, dùng runner Python riêng trong `black-box-test/`. Mở PowerShell tại thư mục gốc dự án, cài thư viện:
+
+```powershell
+python -m pip install -r .\black-box-test\requirements.txt
+```
+
+Kiểm tra mapping và assertion trước khi gửi request:
+
+```powershell
+python .\black-box-test\run_csv_tests.py --check-only
+```
+
+Chạy toàn bộ ca có thể thực thi và tạo báo cáo Excel:
+
+```powershell
+python .\black-box-test\run_csv_tests.py --environment .\postman-automation\environments\AnhMen_Test_Env.postman_environment.json
+```
+
+Runner đọc CSV `-v2` mặc định và ghi `black-box-test/test_results.xlsx`. Backend cùng SQL Server cần chạy trước. Environment chỉ dùng local; không commit file này nếu có tài khoản/mật khẩu. Các thao tác có thể ghi dữ liệu vẫn bị chặn nếu chưa bật rõ ràng các cờ test database an toàn. Xem [black-box-test/README.md](./black-box-test/README.md) để biết chi tiết cấu hình, trạng thái báo cáo và các tùy chọn runner.
 
 ## VS Code extensions
 
