@@ -1,0 +1,2904 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo kiểm thử API Anh Men</title>
+<style>
+:root{color-scheme:light;--ink:#172b4d;--muted:#667085;--line:#e4e9f0;--blue:#315ee8;--green:#10875d;--red:#d92d20;--amber:#b54708;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",Arial,sans-serif}
+.hero{background:linear-gradient(120deg,#142b56,#315ee8);color:#fff;padding:36px max(24px,calc((100vw - 1200px)/2)) 32px}.hero h1{font-size:30px;margin:4px 0}.hero p{margin:5px 0;color:#dbe5ff}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:700;color:#9fb8ff}
+main{max-width:1200px;margin:24px auto;padding:0 20px}.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}.metric,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 16px #18315308}.metric{padding:18px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:27px;margin-top:5px}.metric.good strong{color:var(--green)}.metric.bad strong{color:var(--red)}.metric.skip strong{color:var(--amber)}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}.panel{padding:20px}.panel h2{font-size:16px;margin:0 0 14px}.donut-wrap{display:flex;align-items:center;gap:20px}.donut{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) calc(var(--rate)*1%),#e9edf4 0);position:relative;flex:none}.donut:before{content:"";position:absolute;inset:10px;background:#fff;border-radius:50%}.donut b{position:relative;font-size:23px}.legend{display:grid;gap:7px;color:var(--muted)}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}.module-row{display:grid;grid-template-columns:210px 1fr;gap:12px;align-items:center;margin:10px 0}.module-name strong,.module-name span{display:block}.module-name{font-size:12px}.module-name span{color:var(--muted);font-size:11px}.module-track{height:8px;background:#edf0f5;border-radius:99px;overflow:hidden}.module-track i{height:100%;display:block;background:linear-gradient(90deg,#24a474,#55c394);border-radius:99px}
+.tests-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}.tests-head h2{margin:0;font-size:20px}.search{width:min(360px,100%);padding:10px 13px;border:1px solid #d5dce7;border-radius:9px;font:inherit}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filter{border:1px solid #d8deea;background:#fff;color:var(--muted);padding:8px 13px;border-radius:999px;cursor:pointer;font:inherit}.filter.active{background:#e8efff;border-color:#aec1ff;color:#254bc5;font-weight:700}
+.case-card{background:#fff;border:1px solid var(--line);border-radius:12px;margin:9px 0;overflow:hidden}.case-head{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:0;padding:13px 15px;cursor:pointer;color:inherit;font:inherit}.case-head:hover{background:#fafbfe}.case-id{font-size:11px;color:var(--muted);font-weight:700;min-width:52px}.method{font:700 10px ui-monospace,monospace;background:#edf2ff;color:#315ee8;padding:4px 7px;border-radius:5px}.case-title{flex:1;min-width:0}.case-title strong,.case-title small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.case-title small{font-size:11px;color:var(--muted);margin-top:2px}.result{font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:5px 9px}.result.passed{background:#e6f6ef;color:var(--green)}.result.failed{background:#feeceb;color:var(--red)}.result.skipped{background:#fff3df;color:var(--amber)}.chevron{color:#8a94a6;transition:transform .2s}.case-card.open .chevron{transform:rotate(180deg)}.case-detail{display:none;border-top:1px solid var(--line);padding:17px}.case-card.open .case-detail{display:block}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.detail-grid label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:4px}.detail-grid p{margin:0}.detail-grid code{font-size:12px;overflow-wrap:anywhere}.notice{background:#fff7e8;border:1px solid #f4d18e;padding:10px 12px;border-radius:8px}.notice.fail{background:#fff1f0;border-color:#f5b5af}.notice p{font-size:12px}
+.detail-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.detail-columns h4,.assertion-list h4{font-size:12px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}.detail-columns pre{margin:0;background:#111b2c;color:#dce7ff;border-radius:9px;padding:13px;overflow:auto;max-height:300px;font:11px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.privacy{font-size:10px;color:var(--muted);font-weight:400}.assertion-list{margin-top:17px}.assertion-list ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}.assertion-list li{display:flex;gap:9px;background:#f7f9fc;padding:9px 11px;border-radius:8px;font-size:12px}.assertion-list li>span{font-weight:800}.check-pass>span{color:var(--green)}.check-fail>span{color:var(--red)}.check-skip>span,.muted{color:var(--muted)}.assertion-list small{display:block;color:var(--red);margin-top:3px;overflow-wrap:anywhere}
+.empty{display:none;text-align:center;padding:35px;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}.hidden{display:none!important}
+@media(max-width:850px){.summary{grid-template-columns:repeat(3,1fr)}.panels{grid-template-columns:1fr}.module-row{grid-template-columns:180px 1fr}}
+@media(max-width:600px){.hero{padding:25px 20px}.hero h1{font-size:23px}main{padding:0 12px}.summary{grid-template-columns:repeat(2,1fr);gap:8px}.metric{padding:13px}.metric strong{font-size:22px}.tests-head{align-items:flex-start;flex-direction:column}.search{width:100%}.case-head{gap:7px;padding:11px 9px}.case-id{min-width:42px;font-size:10px}.method{font-size:9px}.result{font-size:9px;padding:4px 6px}.case-title strong{font-size:12px}.detail-grid,.detail-columns,.assertion-list ul{grid-template-columns:1fr}.module-row{grid-template-columns:1fr}.module-track{margin-bottom:8px}}
+@media print{body{background:#fff}.hero{background:#fff;color:var(--ink);padding:16px 0}.hero p{color:var(--muted)}main{max-width:none;padding:0}.panels,.summary{break-inside:avoid}.case-detail{display:block!important}.case-card{break-inside:avoid}.filters,.search{display:none}.case-head{padding:8px}.detail-columns pre{max-height:none;white-space:pre-wrap}}
+</style></head>
+<body><header class="hero"><div class="eyebrow">Newman · API quality report</div><h1>Báo cáo kiểm thử API — Anh Men Store</h1><p>10:11:26 15/12/2026 · Backend: http://localhost:3000 · 102 testcase</p></header>
+<main>
+<section class="summary">
+  <div class="metric"><span>Tổng testcase</span><strong>102</strong></div>
+  <div class="metric good"><span>Đạt</span><strong>75</strong></div>
+  <div class="metric bad"><span>Lỗi</span><strong>0</strong></div>
+  <div class="metric skip"><span>Bỏ qua</span><strong>27</strong></div>
+  <div class="metric"><span>Assertions đạt / thời gian TB</span><strong>225<small style="font-size:12px;color:#667085"> / 4 ms</small></strong></div>
+</section>
+<section class="panels">
+  <div class="panel"><h2>Tỷ lệ đạt trong testcase đã chạy</h2><div class="donut-wrap"><div class="donut" style="--rate:100"><b>100%</b></div><div class="legend"><span><i class="dot" style="background:#10875d"></i>75 testcase đạt</span><span><i class="dot" style="background:#d92d20"></i>0 testcase lỗi</span><span><i class="dot" style="background:#b54708"></i>27 testcase bỏ qua</span><span>Assertions: 225/225 đạt</span></div></div></div>
+  <div class="panel"><h2>Kết quả theo module</h2><div class="module-row"><div class="module-name"><strong>00_Setup_Tokens</strong><span>0 đạt · 0 lỗi · 3 bỏ qua</span></div><div class="module-track"><i style="width:0%"></i></div></div><div class="module-row"><div class="module-name"><strong>01_Auth_Register_Login</strong><span>5 đạt · 0 lỗi · 1 bỏ qua</span></div><div class="module-track"><i style="width:83%"></i></div></div><div class="module-row"><div class="module-name"><strong>02_Product_Catalog</strong><span>5 đạt · 0 lỗi · 0 bỏ qua</span></div><div class="module-track"><i style="width:100%"></i></div></div><div class="module-row"><div class="module-name"><strong>03_Product_Admin</strong><span>16 đạt · 0 lỗi · 13 bỏ qua</span></div><div class="module-track"><i style="width:55%"></i></div></div><div class="module-row"><div class="module-name"><strong>04_Shopping_Cart</strong><span>10 đạt · 0 lỗi · 1 bỏ qua</span></div><div class="module-track"><i style="width:91%"></i></div></div><div class="module-row"><div class="module-name"><strong>05_Checkout_And_Coupon</strong><span>4 đạt · 0 lỗi · 2 bỏ qua</span></div><div class="module-track"><i style="width:67%"></i></div></div><div class="module-row"><div class="module-name"><strong>06_User_Profile</strong><span>6 đạt · 0 lỗi · 1 bỏ qua</span></div><div class="module-track"><i style="width:86%"></i></div></div><div class="module-row"><div class="module-name"><strong>07_Address_Book</strong><span>6 đạt · 0 lỗi · 1 bỏ qua</span></div><div class="module-track"><i style="width:86%"></i></div></div><div class="module-row"><div class="module-name"><strong>08_User_Orders</strong><span>4 đạt · 0 lỗi · 1 bỏ qua</span></div><div class="module-track"><i style="width:80%"></i></div></div><div class="module-row"><div class="module-name"><strong>09_Admin_Orders</strong><span>4 đạt · 0 lỗi · 1 bỏ qua</span></div><div class="module-track"><i style="width:80%"></i></div></div><div class="module-row"><div class="module-name"><strong>10_Coupon_Reports_Reviews</strong><span>15 đạt · 0 lỗi · 3 bỏ qua</span></div><div class="module-track"><i style="width:83%"></i></div></div></div>
+</section>
+<div class="tests-head"><h2>Chi tiết từng testcase</h2><input class="search" id="search" type="search" placeholder="Tìm mã TC, testcase, endpoint..."></div>
+<div class="filters"><button class="filter active" data-filter="all">Tất cả (102)</button><button class="filter" data-filter="passed">Đạt (75)</button><button class="filter" data-filter="failed">Lỗi (0)</button><button class="filter" data-filter="skipped">Bỏ qua (27)</button></div>
+<div id="case-list"><article class="case-card" data-status="skipped" data-folder="00_Setup_Tokens" data-search="tc-001 login admin 00_setup_tokens {{baseurl}}/api/auth/login">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-001</span><span class="method">POST</span>
+    <span class="case-title"><strong>Login Admin</strong><small>00_Setup_Tokens</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST {{baseUrl}}/api/auth/login</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Thiếu adminEmail/adminPassword trong environment.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;Email&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;MatKhau&quot;: &quot;[Đã ẩn]&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="00_Setup_Tokens" data-search="tc-002 login customer 00_setup_tokens {{baseurl}}/api/auth/login">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-002</span><span class="method">POST</span>
+    <span class="case-title"><strong>Login Customer</strong><small>00_Setup_Tokens</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST {{baseUrl}}/api/auth/login</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Thiếu userEmail/userPassword trong environment.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;Email&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;MatKhau&quot;: &quot;[Đã ẩn]&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="00_Setup_Tokens" data-search="tc-003 login secondary customer (optional) 00_setup_tokens {{baseurl}}/api/auth/login">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-003</span><span class="method">POST</span>
+    <span class="case-title"><strong>Login Secondary Customer (optional)</strong><small>00_Setup_Tokens</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST {{baseUrl}}/api/auth/login</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Không cấu hình tài khoản khách hàng phụ.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;Email&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;MatKhau&quot;: &quot;[Đã ẩn]&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="01_Auth_Register_Login" data-search="tc-004 register rejects missing fields 01_auth_register_login http://localhost:3000/api/auth/register">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-004</span><span class="method">POST</span>
+    <span class="case-title"><strong>Register rejects missing fields</strong><small>01_Auth_Register_Login</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/auth/register</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 21 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;HoTen&quot;: &quot;[Đã ẩn]&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Vui lòng điền đầy đủ thông tin!&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Validation message is returned</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="01_Auth_Register_Login" data-search="tc-005 register rejects invalid email 01_auth_register_login http://localhost:3000/api/auth/register">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-005</span><span class="method">POST</span>
+    <span class="case-title"><strong>Register rejects invalid email</strong><small>01_Auth_Register_Login</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/auth/register</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 3 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;HoTen&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;Email&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;SoDienThoai&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;MatKhau&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;ConfirmMatKhau&quot;: &quot;[Đã ẩn]&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Email không đúng định dạng ([email ẩn])!&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Email format is validated</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="01_Auth_Register_Login" data-search="tc-006 register rejects weak password 01_auth_register_login http://localhost:3000/api/auth/register">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-006</span><span class="method">POST</span>
+    <span class="case-title"><strong>Register rejects weak password</strong><small>01_Auth_Register_Login</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/auth/register</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;HoTen&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;Email&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;SoDienThoai&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;MatKhau&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;ConfirmMatKhau&quot;: &quot;[Đã ẩn]&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Mật khẩu phải ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt!&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Password complexity is validated</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="01_Auth_Register_Login" data-search="tc-007 register rejects mismatched passwords 01_auth_register_login http://localhost:3000/api/auth/register">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-007</span><span class="method">POST</span>
+    <span class="case-title"><strong>Register rejects mismatched passwords</strong><small>01_Auth_Register_Login</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/auth/register</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;HoTen&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;Email&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;SoDienThoai&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;MatKhau&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;ConfirmMatKhau&quot;: &quot;[Đã ẩn]&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Mật khẩu xác nhận không khớp!&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Password confirmation is validated</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="01_Auth_Register_Login" data-search="tc-008 login rejects invalid email format 01_auth_register_login http://localhost:3000/api/auth/login">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-008</span><span class="method">POST</span>
+    <span class="case-title"><strong>Login rejects invalid email format</strong><small>01_Auth_Register_Login</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/auth/login</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;Email&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;MatKhau&quot;: &quot;[Đã ẩn]&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Email không đúng định dạng!&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Login validates email format</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="01_Auth_Register_Login" data-search="tc-009 register creates a unique test user (opt-in) 01_auth_register_login {{baseurl}}/api/auth/register">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-009</span><span class="method">POST</span>
+    <span class="case-title"><strong>Register creates a unique test user (opt-in)</strong><small>01_Auth_Register_Login</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST {{baseUrl}}/api/auth/register</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Ca ghi dữ liệu đang tắt; bật runMutatingTests=true nếu dùng DB test riêng.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;HoTen&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;Email&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;SoDienThoai&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;MatKhau&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;ConfirmMatKhau&quot;: &quot;[Đã ẩn]&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="02_Product_Catalog" data-search="tc-010 get product master data 02_product_catalog http://localhost:3000/api/products/master-data">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-010</span><span class="method">GET</span>
+    <span class="case-title"><strong>Get product master data</strong><small>02_Product_Catalog</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/products/master-data</code></div>
+      <div><label>Mong đợi</label><p>HTTP 200</p></div>
+      <div><label>Kết quả</label><p>200 OK · 88 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;categories&quot;: [
+    {
+      &quot;MaDanhMuc&quot;: 0,
+      &quot;TenDanhMuc&quot;: &quot;Áo&quot;,
+      &quot;MaDanhMucCha&quot;: null,
+      &quot;MoTa&quot;: &quot;Các loại áo nam thời trang&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 1,
+      &quot;TenDanhMuc&quot;: &quot;Quần&quot;,
+      &quot;MaDanhMucCha&quot;: null,
+      &quot;MoTa&quot;: &quot;Các loại quần nam&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 2,
+      &quot;TenDanhMuc&quot;: &quot;Phụ Kiện&quot;,
+      &quot;MaDanhMucCha&quot;: null,
+      &quot;MoTa&quot;: &quot;Giày, dép, thắt lưng, ví...&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 3,
+      &quot;TenDanhMuc&quot;: &quot;Áo Phông&quot;,
+      &quot;MaDanhMucCha&quot;: 0,
+      &quot;MoTa&quot;: &quot;Áo phông năng động&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 4,
+      &quot;TenDanhMuc&quot;: &quot;Áo Sơ Mi&quot;,
+      &quot;MaDanhMucCha&quot;: 0,
+      &quot;MoTa&quot;: &quot;Sơ mi công sở, đi chơi&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 5,
+      &quot;TenDanhMuc&quot;: &quot;Áo Thun&quot;,
+      &quot;MaDanhMucCha&quot;: 0,
+      &quot;MoTa&quot;: &quot;Áo thun cotton, polo&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 6,
+      &quot;TenDanhMuc&quot;: &quot;Áo Khoác&quot;,
+      &quot;MaDanhMucCha&quot;: 0,
+      &quot;MoTa&quot;: &quot;Áo khoác gió, bomber&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 7,
+      &quot;TenDanhMuc&quot;: &quot;Quần Ngố Bò&quot;,
+      &quot;MaDanhMucCha&quot;: 1,
+      &quot;MoTa&quot;: &quot;Short jean, kaki ngố&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 8,
+      &quot;TenDanhMuc&quot;: &quot;Quần Jean&quot;,
+      &quot;MaDanhMucCha&quot;: 1,
+      &quot;MoTa&quot;: &quot;Jean dài ống suông, slimfit&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 9,
+      &quot;TenDanhMuc&quot;: &quot;Giày Dép&quot;,
+      &quot;MaDanhMucCha&quot;: 2,
+      &quot;MoTa&quot;: &quot;Sneaker, giày tây&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 10,
+      &quot;TenDanhMuc&quot;: &quot;Đồng Hồ&quot;,
+      &quot;MaDanhMucCha&quot;: 2,
+      &quot;MoTa&quot;: &quot;Đồng hồ nam&quot;
+    },
+    {
+      &quot;MaDanhMuc&quot;: 11,
+      &quot;TenDanhMuc&quot;: &quot;Thắt Lưng&quot;,
+      &quot;MaDanhMucCha&quot;: 2,
+      &quot;MoTa&quot;: &quot;Dây nịt da bò&quot;
+    }
+  ],
+  &quot;colors&quot;: [
+    {
+      &quot;MaMauSac&quot;: 1,
+      &quot;TenMauSac&quot;: &quot;Đen&quot;
+    },
+    {
+      &quot;MaMauSac&quot;: 5,
+      &quot;TenMauSac&quot;: &quot;Nâu&quot;
+    },
+    {
+      &quot;MaMauSac&quot;: 2,
+      &quot;TenMauSac&quot;: &quot;Trắng&quot;
+    },
+    {
+      &quot;MaMauSac&quot;: 4,
+      &quot;TenMauSac&quot;: &quot;Xám&quot;
+    },
+    {
+      &quot;MaMauSac&quot;: 6,
+      &quot;TenMauSac&quot;: &quot;Xanh Dương&quot;
+    },
+    {
+      &quot;MaMauSac&quot;: 7,
+      &quot;TenMauSac&quot;: &quot;Xanh Lá&quot;
+    },
+    {
+      &quot;MaMauSac&quot;: 3,
+      &quot;TenMauSac&quot;: &quot;Xanh Navy&quot;
+    }
+  ],
+  &quot;sizes&quot;: [
+    {
+      &quot;MaKichCo&quot;: 5,
+      &quot;TenKichCo&quot;: &quot;29&quot;
+    },
+    {
+      &quot;MaKichCo&quot;: 6,
+      &quot;TenKichCo&quot;: &quot;30&quot;
+    },
+    {
+      &quot;MaKichCo&quot;: 7,
+      &quot;TenKichCo&quot;: &quot;31&quot;
+    },
+    {
+      &quot;MaKichCo&quot;: 8,
+      &quot;TenKichCo&quot;: &quot;32&quot;
+    },
+    {
+      &quot;MaKichCo&quot;: 9,
+      &quot;TenKichCo&quot;: &quot;40&quot;
+    },
+    {
+      &quot;MaKichCo&quot;: 10,
+      &quot;TenKichCo&quot;: &quot;41&quot;
+    },
+    {
+      &quot;MaKichCo&quot;: 11,
+      &quot;TenKichCo&quot;: &quot;Freesize&quot;
+    },
+    {
+      &quot;MaKichCo&quot;: 3,
+      &quot;TenKichCo&quot;: &quot;L&quot;
+    },
+    {
+      &quot;MaKichCo&quot;: 2,
+      &quot;TenKichCo&quot;: &quot;M&quot;
+    },
+    {
+      &quot;MaKichCo&quot;: 1,
+      &quot;TenKichCo&quot;: &quot;S&quot;
+    },
+    {
+      &quot;MaKichCo&quot;: 4,
+      &quot;TenKichCo&quot;: &quot;XL&quot;
+    }
+  ]
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 200</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Master data contains categories, colors, and sizes</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="02_Product_Catalog" data-search="tc-011 list product categories 02_product_catalog http://localhost:3000/api/products/categories">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-011</span><span class="method">GET</span>
+    <span class="case-title"><strong>List product categories</strong><small>02_Product_Catalog</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/products/categories</code></div>
+      <div><label>Mong đợi</label><p>HTTP 200</p></div>
+      <div><label>Kết quả</label><p>200 OK · 8 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>[
+  {
+    &quot;MaDanhMuc&quot;: 0,
+    &quot;TenDanhMuc&quot;: &quot;Áo&quot;,
+    &quot;MaDanhMucCha&quot;: null,
+    &quot;MoTa&quot;: &quot;Các loại áo nam thời trang&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 1,
+    &quot;TenDanhMuc&quot;: &quot;Quần&quot;,
+    &quot;MaDanhMucCha&quot;: null,
+    &quot;MoTa&quot;: &quot;Các loại quần nam&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 2,
+    &quot;TenDanhMuc&quot;: &quot;Phụ Kiện&quot;,
+    &quot;MaDanhMucCha&quot;: null,
+    &quot;MoTa&quot;: &quot;Giày, dép, thắt lưng, ví...&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 3,
+    &quot;TenDanhMuc&quot;: &quot;Áo Phông&quot;,
+    &quot;MaDanhMucCha&quot;: 0,
+    &quot;MoTa&quot;: &quot;Áo phông năng động&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 4,
+    &quot;TenDanhMuc&quot;: &quot;Áo Sơ Mi&quot;,
+    &quot;MaDanhMucCha&quot;: 0,
+    &quot;MoTa&quot;: &quot;Sơ mi công sở, đi chơi&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 5,
+    &quot;TenDanhMuc&quot;: &quot;Áo Thun&quot;,
+    &quot;MaDanhMucCha&quot;: 0,
+    &quot;MoTa&quot;: &quot;Áo thun cotton, polo&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 6,
+    &quot;TenDanhMuc&quot;: &quot;Áo Khoác&quot;,
+    &quot;MaDanhMucCha&quot;: 0,
+    &quot;MoTa&quot;: &quot;Áo khoác gió, bomber&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 7,
+    &quot;TenDanhMuc&quot;: &quot;Quần Ngố Bò&quot;,
+    &quot;MaDanhMucCha&quot;: 1,
+    &quot;MoTa&quot;: &quot;Short jean, kaki ngố&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 8,
+    &quot;TenDanhMuc&quot;: &quot;Quần Jean&quot;,
+    &quot;MaDanhMucCha&quot;: 1,
+    &quot;MoTa&quot;: &quot;Jean dài ống suông, slimfit&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 9,
+    &quot;TenDanhMuc&quot;: &quot;Giày Dép&quot;,
+    &quot;MaDanhMucCha&quot;: 2,
+    &quot;MoTa&quot;: &quot;Sneaker, giày tây&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 10,
+    &quot;TenDanhMuc&quot;: &quot;Đồng Hồ&quot;,
+    &quot;MaDanhMucCha&quot;: 2,
+    &quot;MoTa&quot;: &quot;Đồng hồ nam&quot;
+  },
+  {
+    &quot;MaDanhMuc&quot;: 11,
+    &quot;TenDanhMuc&quot;: &quot;Thắt Lưng&quot;,
+    &quot;MaDanhMucCha&quot;: 2,
+    &quot;MoTa&quot;: &quot;Dây nịt da bò&quot;
+  }
+]</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 200</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response is a JSON array</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="02_Product_Catalog" data-search="tc-012 list products 02_product_catalog http://localhost:3000/api/products">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-012</span><span class="method">GET</span>
+    <span class="case-title"><strong>List products</strong><small>02_Product_Catalog</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/products</code></div>
+      <div><label>Mong đợi</label><p>HTTP 200</p></div>
+      <div><label>Kết quả</label><p>200 OK · 12 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>[
+  {
+    &quot;MaSP&quot;: 23,
+    &quot;TenSP&quot;: &quot;Áo Polo AnhMen Pro&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 1,
+    &quot;TenDanhMuc&quot;: &quot;Quần&quot;,
+    &quot;GiaHienThi&quot;: 250000,
+    &quot;AnhDaiDien&quot;: &quot;polo-pro.jpg&quot;,
+    &quot;MaBienThe&quot;: 35
+  },
+  {
+    &quot;MaSP&quot;: 22,
+    &quot;TenSP&quot;: &quot;Áo Polo AnhMen Pro&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 1,
+    &quot;TenDanhMuc&quot;: &quot;Quần&quot;,
+    &quot;GiaHienThi&quot;: 250000,
+    &quot;AnhDaiDien&quot;: &quot;polo-pro.jpg&quot;,
+    &quot;MaBienThe&quot;: 34
+  },
+  {
+    &quot;MaSP&quot;: 21,
+    &quot;TenSP&quot;: &quot;Thắt lưng nam AnhMen da bò Mill Lau khoá cài bấm giả đầu kim&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 11,
+    &quot;TenDanhMuc&quot;: &quot;Thắt Lưng&quot;,
+    &quot;GiaHienThi&quot;: 899000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766072087237-740054915.jpg&quot;,
+    &quot;MaBienThe&quot;: 32
+  },
+  {
+    &quot;MaSP&quot;: 20,
+    &quot;TenSP&quot;: &quot;Thắt lưng nam AnhMen da bò Mill khoá gài bấm&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 11,
+    &quot;TenDanhMuc&quot;: &quot;Thắt Lưng&quot;,
+    &quot;GiaHienThi&quot;: 799000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766072047266-980383252.jpg&quot;,
+    &quot;MaBienThe&quot;: 31
+  },
+  {
+    &quot;MaSP&quot;: 19,
+    &quot;TenSP&quot;: &quot;Quần Ngố Bò Nam Ống Đứng&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 7,
+    &quot;TenDanhMuc&quot;: &quot;Quần Ngố Bò&quot;,
+    &quot;GiaHienThi&quot;: 269000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071985295-480400812.jpg&quot;,
+    &quot;MaBienThe&quot;: 29
+  },
+  {
+    &quot;MaSP&quot;: 18,
+    &quot;TenSP&quot;: &quot;Quần Ngố Bò Nam Col Cơ Bản&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 7,
+    &quot;TenDanhMuc&quot;: &quot;Quần Ngố Bò&quot;,
+    &quot;GiaHienThi&quot;: 289000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071946779-978865616.jpg&quot;,
+    &quot;MaBienThe&quot;: 27
+  },
+  {
+    &quot;MaSP&quot;: 17,
+    &quot;TenSP&quot;: &quot;Quần Jeans Nam Copper Denim Straight&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 8,
+    &quot;TenDanhMuc&quot;: &quot;Quần Jean&quot;,
+    &quot;GiaHienThi&quot;: 789000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071903350-375573977.jpg&quot;,
+    &quot;MaBienThe&quot;: 24
+  },
+  {
+    &quot;MaSP&quot;: 16,
+    &quot;TenSP&quot;: &quot;Giày Nam Cao Cấp Da Thật LECOS – LG33&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 9,
+    &quot;TenDanhMuc&quot;: &quot;Giày Dép&quot;,
+    &quot;GiaHienThi&quot;: 2899000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071843451-473474853.jpg&quot;,
+    &quot;MaBienThe&quot;: 22
+  },
+  {
+    &quot;MaSP&quot;: 13,
+    &quot;TenSP&quot;: &quot;Dép Da Luca&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 9,
+    &quot;TenDanhMuc&quot;: &quot;Giày Dép&quot;,
+    &quot;GiaHienThi&quot;: 199000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071637081-451005272.jpg&quot;,
+    &quot;MaBienThe&quot;: 17
+  },
+  {
+    &quot;MaSP&quot;: 12,
+    &quot;TenSP&quot;: &quot;Đồng hồ Titoni Impetus Ceramtech ZrO2&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 10,
+    &quot;TenDanhMuc&quot;: &quot;Đồng Hồ&quot;,
+    &quot;GiaHienThi&quot;: 119000000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071591900-733475464.jpg&quot;,
+    &quot;MaBienThe&quot;: 16
+  },
+  {
+    &quot;MaSP&quot;: 11,
+    &quot;TenSP&quot;: &quot;Đồng hồ Seiko 5 Sports SRPJ45K1&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 10,
+    &quot;TenDanhMuc&quot;: &quot;Đồng Hồ&quot;,
+    &quot;GiaHienThi&quot;: 5499000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071556808-314901646.jpg&quot;,
+    &quot;MaBienThe&quot;: 15
+  },
+  {
+    &quot;MaSP&quot;: 10,
+    &quot;TenSP&quot;: &quot;Áo Sơ Mi Nam Casual Kẻ Sọc&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 4,
+    &quot;TenDanhMuc&quot;: &quot;Áo Sơ Mi&quot;,
+    &quot;GiaHienThi&quot;: 435000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071511501-199607896.jpg&quot;,
+    &quot;MaBienThe&quot;: 14
+  },
+  {
+    &quot;MaSP&quot;: 9,
+    &quot;TenSP&quot;: &quot;Áo Sơ Mi Dài Tay Modal Essential&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 4,
+    &quot;TenDanhMuc&quot;: &quot;Áo Sơ Mi&quot;,
+    &quot;GiaHienThi&quot;: 456000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071465371-924310838.jpg&quot;,
+    &quot;MaBienThe&quot;: 12
+  },
+  {
+    &quot;MaSP&quot;: 8,
+    &quot;TenSP&quot;: &quot;Áo Phông Unisex Người Lớn Thêu Họa Tiết Cờ đỏ Sao Vàng&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 3,
+    &quot;TenDanhMuc&quot;: &quot;Áo Phông&quot;,
+    &quot;GiaHienThi&quot;: 488000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071401605-605585145.jpg&quot;,
+    &quot;MaBienThe&quot;: 11
+  },
+  {
+    &quot;MaSP&quot;: 7,
+    &quot;TenSP&quot;: &quot;Áo Phông Regular GRP POWER BANGER&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 3,
+    &quot;TenDanhMuc&quot;: &quot;Áo Phông&quot;,
+    &quot;GiaHienThi&quot;: 499000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071349215-567706261.jpg&quot;,
+    &quot;MaBienThe&quot;: 10
+  },
+  {
+    &quot;MaSP&quot;: 6,
+    &quot;TenSP&quot;: &quot;Áo Thun Training Hidden Graphic&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 5,
+    &quot;TenDanhMuc&quot;: &quot;Áo Thun&quot;,
+    &quot;GiaHienThi&quot;: 469000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071301810-921956285.jpg&quot;,
+    &quot;MaBienThe&quot;: 9
+  },
+  {
+    &quot;MaSP&quot;: 5,
+    &quot;TenSP&quot;: &quot;Áo Thun Nam Cotton 220GSM&quot;,
+    &quot;TrangThai&quot;: &quot;Đang bán&quot;,
+    &quot;MaDanhMuc&quot;: 5,
+    &quot;TenDanhMuc&quot;: &quot;Áo Thun&quot;,
+    &quot;GiaHienThi&quot;: 559000,
+    &quot;AnhDaiDien&quot;: &quot;/asset/images-1766071255895-326488498.jpg&quot;,
+    &quot;MaBienThe&quot;: 8
+  }
+]</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 200</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Product list is an array</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="02_Product_Catalog" data-search="tc-013 get product detail 02_product_catalog http://localhost:3000/api/products/23">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-013</span><span class="method">GET</span>
+    <span class="case-title"><strong>Get product detail</strong><small>02_Product_Catalog</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/products/23</code></div>
+      <div><label>Mong đợi</label><p>HTTP 200</p></div>
+      <div><label>Kết quả</label><p>200 OK · 16 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;id&quot;: 23,
+  &quot;name&quot;: &quot;Áo Polo AnhMen Pro&quot;,
+  &quot;desc&quot;: &quot;Chất liệu cotton cá sấu thoáng mát&quot;,
+  &quot;category&quot;: &quot;Quần&quot;,
+  &quot;variants&quot;: [
+    {
+      &quot;variantId&quot;: 35,
+      &quot;color&quot;: &quot;Đen&quot;,
+      &quot;size&quot;: &quot;M&quot;,
+      &quot;price&quot;: 250000,
+      &quot;stock&quot;: 100,
+      &quot;image&quot;: &quot;polo-pro.jpg&quot;
+    }
+  ]
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 200</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Product detail includes variants</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="02_Product_Catalog" data-search="tc-014 get variants by ids 02_product_catalog http://localhost:3000/api/products/variants">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-014</span><span class="method">POST</span>
+    <span class="case-title"><strong>Get variants by ids</strong><small>02_Product_Catalog</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/products/variants</code></div>
+      <div><label>Mong đợi</label><p>HTTP 200</p></div>
+      <div><label>Kết quả</label><p>200 OK · 9 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;ids&quot;: [
+    35
+  ]
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>[
+  {
+    &quot;MaBienThe&quot;: 35,
+    &quot;Gia&quot;: 250000,
+    &quot;HinhAnh&quot;: &quot;polo-pro.jpg&quot;,
+    &quot;SoLuongTon&quot;: 100,
+    &quot;TenSP&quot;: &quot;Áo Polo AnhMen Pro&quot;,
+    &quot;MaSP&quot;: 23,
+    &quot;TenMauSac&quot;: &quot;Đen&quot;,
+    &quot;TenKichCo&quot;: &quot;M&quot;
+  }
+]</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 200</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response is a JSON array</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-015 admin product list requires token 03_product_admin http://localhost:3000/api/admin/products">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-015</span><span class="method">GET</span>
+    <span class="case-title"><strong>Admin product list requires token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/products</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Authorization error message is returned</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-016 admin can list products 03_product_admin {{baseurl}}/api/admin/products">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-016</span><span class="method">GET</span>
+    <span class="case-title"><strong>Admin can list products</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/products</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token adminToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-017 secondary customer cannot access admin products 03_product_admin {{baseurl}}/api/admin/products">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-017</span><span class="method">GET</span>
+    <span class="case-title"><strong>Secondary customer cannot access admin products</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/products</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token secondaryUserToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-018 create product rejects missing required fields 03_product_admin {{baseurl}}/api/admin/products">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-018</span><span class="method">POST</span>
+    <span class="case-title"><strong>Create product rejects missing required fields</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST {{baseUrl}}/api/admin/products</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token adminToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-019 read admin products rejects invalid token 03_product_admin http://localhost:3000/api/admin/products">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-019</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read admin products rejects invalid token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/products</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-020 read admin product detail rejects missing token 03_product_admin http://localhost:3000/api/admin/products/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-020</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read admin product detail rejects missing token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/products/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-021 read admin product detail rejects invalid token 03_product_admin http://localhost:3000/api/admin/products/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-021</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read admin product detail rejects invalid token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/products/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-022 create admin product rejects missing token 03_product_admin http://localhost:3000/api/admin/products">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-022</span><span class="method">POST</span>
+    <span class="case-title"><strong>Create admin product rejects missing token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/admin/products</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-023 create admin product rejects invalid token 03_product_admin http://localhost:3000/api/admin/products">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-023</span><span class="method">POST</span>
+    <span class="case-title"><strong>Create admin product rejects invalid token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/admin/products</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-024 update admin product rejects missing token 03_product_admin http://localhost:3000/api/admin/products/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-024</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Update admin product rejects missing token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/admin/products/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-025 update admin product rejects invalid token 03_product_admin http://localhost:3000/api/admin/products/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-025</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Update admin product rejects invalid token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/admin/products/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-026 soft-delete admin product rejects missing token 03_product_admin http://localhost:3000/api/admin/products/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-026</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Soft-delete admin product rejects missing token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE http://localhost:3000/api/admin/products/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-027 soft-delete admin product rejects invalid token 03_product_admin http://localhost:3000/api/admin/products/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-027</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Soft-delete admin product rejects invalid token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE http://localhost:3000/api/admin/products/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-028 hard-delete admin product rejects missing token 03_product_admin http://localhost:3000/api/admin/products/999999/hard">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-028</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Hard-delete admin product rejects missing token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE http://localhost:3000/api/admin/products/999999/hard</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-029 hard-delete admin product rejects invalid token 03_product_admin http://localhost:3000/api/admin/products/999999/hard">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-029</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Hard-delete admin product rejects invalid token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE http://localhost:3000/api/admin/products/999999/hard</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-030 upload one image rejects missing token 03_product_admin http://localhost:3000/api/upload/image">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-030</span><span class="method">POST</span>
+    <span class="case-title"><strong>Upload one image rejects missing token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/upload/image</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-031 upload one image rejects invalid token 03_product_admin http://localhost:3000/api/upload/image">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-031</span><span class="method">POST</span>
+    <span class="case-title"><strong>Upload one image rejects invalid token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/upload/image</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-032 upload multiple images rejects missing token 03_product_admin http://localhost:3000/api/upload/images">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-032</span><span class="method">POST</span>
+    <span class="case-title"><strong>Upload multiple images rejects missing token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/upload/images</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="03_Product_Admin" data-search="tc-033 upload multiple images rejects invalid token 03_product_admin http://localhost:3000/api/upload/images">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-033</span><span class="method">POST</span>
+    <span class="case-title"><strong>Upload multiple images rejects invalid token</strong><small>03_Product_Admin</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/upload/images</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-034 customer token cannot list admin products 03_product_admin {{baseurl}}/api/admin/products">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-034</span><span class="method">GET</span>
+    <span class="case-title"><strong>Customer token cannot list admin products</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/products</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-035 customer token cannot read admin product detail 03_product_admin {{baseurl}}/api/admin/products/{{productid}}">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-035</span><span class="method">GET</span>
+    <span class="case-title"><strong>Customer token cannot read admin product detail</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/products/{{productId}}</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-036 customer token cannot create admin products 03_product_admin {{baseurl}}/api/admin/products">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-036</span><span class="method">POST</span>
+    <span class="case-title"><strong>Customer token cannot create admin products</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST {{baseUrl}}/api/admin/products</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-037 customer token cannot edit admin products 03_product_admin {{baseurl}}/api/admin/products/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-037</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Customer token cannot edit admin products</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT {{baseUrl}}/api/admin/products/999999</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-038 customer token cannot delete admin products 03_product_admin {{baseurl}}/api/admin/products/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-038</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Customer token cannot delete admin products</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE {{baseUrl}}/api/admin/products/999999</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-039 customer token cannot list admin orders 03_product_admin {{baseurl}}/api/admin/orders">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-039</span><span class="method">GET</span>
+    <span class="case-title"><strong>Customer token cannot list admin orders</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/orders</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-040 customer token cannot update admin orders 03_product_admin {{baseurl}}/api/admin/orders/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-040</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Customer token cannot update admin orders</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT {{baseUrl}}/api/admin/orders/999999</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-041 customer token cannot list coupons 03_product_admin {{baseurl}}/api/admin/coupons">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-041</span><span class="method">GET</span>
+    <span class="case-title"><strong>Customer token cannot list coupons</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/coupons</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-042 customer token cannot read revenue report 03_product_admin {{baseurl}}/api/admin/reports/revenue?type=month">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-042</span><span class="method">GET</span>
+    <span class="case-title"><strong>Customer token cannot read revenue report</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/reports/revenue?type=month</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="03_Product_Admin" data-search="tc-043 customer token cannot upload an image 03_product_admin {{baseurl}}/api/upload/image">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-043</span><span class="method">POST</span>
+    <span class="case-title"><strong>Customer token cannot upload an image</strong><small>03_Product_Admin</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST {{baseUrl}}/api/upload/image</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="04_Shopping_Cart" data-search="tc-044 cart requires token 04_shopping_cart http://localhost:3000/api/cart">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-044</span><span class="method">GET</span>
+    <span class="case-title"><strong>Cart requires token</strong><small>04_Shopping_Cart</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/cart</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Authorization error message is returned</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="04_Shopping_Cart" data-search="tc-045 get customer cart 04_shopping_cart {{baseurl}}/api/cart">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-045</span><span class="method">GET</span>
+    <span class="case-title"><strong>Get customer cart</strong><small>04_Shopping_Cart</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/cart</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="04_Shopping_Cart" data-search="tc-046 get cart rejects invalid token 04_shopping_cart http://localhost:3000/api/cart">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-046</span><span class="method">GET</span>
+    <span class="case-title"><strong>Get cart rejects invalid token</strong><small>04_Shopping_Cart</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/cart</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="04_Shopping_Cart" data-search="tc-047 add cart item rejects missing token 04_shopping_cart http://localhost:3000/api/cart/add">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-047</span><span class="method">POST</span>
+    <span class="case-title"><strong>Add cart item rejects missing token</strong><small>04_Shopping_Cart</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/cart/add</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="04_Shopping_Cart" data-search="tc-048 add cart item rejects invalid token 04_shopping_cart http://localhost:3000/api/cart/add">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-048</span><span class="method">POST</span>
+    <span class="case-title"><strong>Add cart item rejects invalid token</strong><small>04_Shopping_Cart</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/cart/add</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="04_Shopping_Cart" data-search="tc-049 merge guest cart rejects missing token 04_shopping_cart http://localhost:3000/api/cart/merge">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-049</span><span class="method">POST</span>
+    <span class="case-title"><strong>Merge guest cart rejects missing token</strong><small>04_Shopping_Cart</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/cart/merge</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="04_Shopping_Cart" data-search="tc-050 merge guest cart rejects invalid token 04_shopping_cart http://localhost:3000/api/cart/merge">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-050</span><span class="method">POST</span>
+    <span class="case-title"><strong>Merge guest cart rejects invalid token</strong><small>04_Shopping_Cart</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/cart/merge</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="04_Shopping_Cart" data-search="tc-051 update cart item rejects missing token 04_shopping_cart http://localhost:3000/api/cart/update">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-051</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Update cart item rejects missing token</strong><small>04_Shopping_Cart</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/cart/update</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="04_Shopping_Cart" data-search="tc-052 update cart item rejects invalid token 04_shopping_cart http://localhost:3000/api/cart/update">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-052</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Update cart item rejects invalid token</strong><small>04_Shopping_Cart</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/cart/update</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="04_Shopping_Cart" data-search="tc-053 remove cart item rejects missing token 04_shopping_cart http://localhost:3000/api/cart/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-053</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Remove cart item rejects missing token</strong><small>04_Shopping_Cart</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE http://localhost:3000/api/cart/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="04_Shopping_Cart" data-search="tc-054 remove cart item rejects invalid token 04_shopping_cart http://localhost:3000/api/cart/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-054</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Remove cart item rejects invalid token</strong><small>04_Shopping_Cart</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE http://localhost:3000/api/cart/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="05_Checkout_And_Coupon" data-search="tc-055 coupon check rejects missing input 05_checkout_and_coupon http://localhost:3000/api/orders/check-coupon">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-055</span><span class="method">POST</span>
+    <span class="case-title"><strong>Coupon check rejects missing input</strong><small>05_Checkout_And_Coupon</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/orders/check-coupon</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;success&quot;: false,
+  &quot;message&quot;: &quot;Thiếu thông tin mã giảm giá hoặc tổng tiền đơn hàng!&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing coupon fields are reported</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="05_Checkout_And_Coupon" data-search="tc-056 coupon check returns failure for unknown code 05_checkout_and_coupon http://localhost:3000/api/orders/check-coupon">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-056</span><span class="method">POST</span>
+    <span class="case-title"><strong>Coupon check returns failure for unknown code</strong><small>05_Checkout_And_Coupon</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/orders/check-coupon</code></div>
+      <div><label>Mong đợi</label><p>HTTP 200</p></div>
+      <div><label>Kết quả</label><p>200 OK · 7 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;code&quot;: &quot;NEWMAN_MISSING_2026&quot;,
+  &quot;totalOrderValue&quot;: 500000
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;success&quot;: false,
+  &quot;message&quot;: &quot;Mã giảm giá không tồn tại!&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 200</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Unknown coupon is not accepted</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="05_Checkout_And_Coupon" data-search="tc-057 data-driven coupon cases (run with coupon_cases.csv) 05_checkout_and_coupon {{baseurl}}/api/orders/check-coupon">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-057</span><span class="method">POST</span>
+    <span class="case-title"><strong>Data-driven coupon cases (run with coupon_cases.csv)</strong><small>05_Checkout_And_Coupon</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST {{baseUrl}}/api/orders/check-coupon</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Request chưa được thực thi trong lần chạy này.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;code&quot;: &quot;{{code}}&quot;,
+  &quot;totalOrderValue&quot;: &quot;{{totalOrderValue}}&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="05_Checkout_And_Coupon" data-search="tc-058 create order requires token 05_checkout_and_coupon http://localhost:3000/api/orders">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-058</span><span class="method">POST</span>
+    <span class="case-title"><strong>Create order requires token</strong><small>05_Checkout_And_Coupon</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/orders</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Authorization error message is returned</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="05_Checkout_And_Coupon" data-search="tc-059 create order rejects empty selection 05_checkout_and_coupon {{baseurl}}/api/orders">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-059</span><span class="method">POST</span>
+    <span class="case-title"><strong>Create order rejects empty selection</strong><small>05_Checkout_And_Coupon</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST {{baseUrl}}/api/orders</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;hoTen&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;diaChi&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;soDienThoai&quot;: &quot;[Đã ẩn]&quot;,
+  &quot;phuongThucTT&quot;: &quot;COD&quot;,
+  &quot;listItems&quot;: []
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="05_Checkout_And_Coupon" data-search="tc-060 create order rejects invalid token 05_checkout_and_coupon http://localhost:3000/api/orders">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-060</span><span class="method">POST</span>
+    <span class="case-title"><strong>Create order rejects invalid token</strong><small>05_Checkout_And_Coupon</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/orders</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="06_User_Profile" data-search="tc-061 profile requires token 06_user_profile http://localhost:3000/api/user/profile">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-061</span><span class="method">GET</span>
+    <span class="case-title"><strong>Profile requires token</strong><small>06_User_Profile</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/user/profile</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Authorization error message is returned</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="06_User_Profile" data-search="tc-062 get customer profile 06_user_profile {{baseurl}}/api/user/profile">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-062</span><span class="method">GET</span>
+    <span class="case-title"><strong>Get customer profile</strong><small>06_User_Profile</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/user/profile</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="06_User_Profile" data-search="tc-063 read profile rejects invalid token 06_user_profile http://localhost:3000/api/user/profile">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-063</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read profile rejects invalid token</strong><small>06_User_Profile</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/user/profile</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="06_User_Profile" data-search="tc-064 update profile rejects missing token 06_user_profile http://localhost:3000/api/user/profile">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-064</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Update profile rejects missing token</strong><small>06_User_Profile</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/user/profile</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="06_User_Profile" data-search="tc-065 update profile rejects invalid token 06_user_profile http://localhost:3000/api/user/profile">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-065</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Update profile rejects invalid token</strong><small>06_User_Profile</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/user/profile</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="06_User_Profile" data-search="tc-066 change password rejects missing token 06_user_profile http://localhost:3000/api/user/change-password">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-066</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Change password rejects missing token</strong><small>06_User_Profile</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/user/change-password</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="06_User_Profile" data-search="tc-067 change password rejects invalid token 06_user_profile http://localhost:3000/api/user/change-password">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-067</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Change password rejects invalid token</strong><small>06_User_Profile</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/user/change-password</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="07_Address_Book" data-search="tc-068 add address requires token 07_address_book http://localhost:3000/api/user/address">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-068</span><span class="method">POST</span>
+    <span class="case-title"><strong>Add address requires token</strong><small>07_Address_Book</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/user/address</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Authorization error message is returned</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="07_Address_Book" data-search="tc-069 list addresses through customer profile 07_address_book {{baseurl}}/api/user/profile">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-069</span><span class="method">GET</span>
+    <span class="case-title"><strong>List addresses through customer profile</strong><small>07_Address_Book</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/user/profile</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="07_Address_Book" data-search="tc-070 add address rejects invalid token 07_address_book http://localhost:3000/api/user/address">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-070</span><span class="method">POST</span>
+    <span class="case-title"><strong>Add address rejects invalid token</strong><small>07_Address_Book</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/user/address</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="07_Address_Book" data-search="tc-071 set default address rejects missing token 07_address_book http://localhost:3000/api/user/address/default/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-071</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Set default address rejects missing token</strong><small>07_Address_Book</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/user/address/default/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="07_Address_Book" data-search="tc-072 set default address rejects invalid token 07_address_book http://localhost:3000/api/user/address/default/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-072</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Set default address rejects invalid token</strong><small>07_Address_Book</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/user/address/default/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="07_Address_Book" data-search="tc-073 delete address rejects missing token 07_address_book http://localhost:3000/api/user/address/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-073</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Delete address rejects missing token</strong><small>07_Address_Book</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE http://localhost:3000/api/user/address/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="07_Address_Book" data-search="tc-074 delete address rejects invalid token 07_address_book http://localhost:3000/api/user/address/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-074</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Delete address rejects invalid token</strong><small>07_Address_Book</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE http://localhost:3000/api/user/address/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="08_User_Orders" data-search="tc-075 order history requires token 08_user_orders http://localhost:3000/api/user/orders">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-075</span><span class="method">GET</span>
+    <span class="case-title"><strong>Order history requires token</strong><small>08_User_Orders</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/user/orders</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Authorization error message is returned</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="08_User_Orders" data-search="tc-076 get customer order history 08_user_orders {{baseurl}}/api/user/orders">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-076</span><span class="method">GET</span>
+    <span class="case-title"><strong>Get customer order history</strong><small>08_User_Orders</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/user/orders</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token userToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="08_User_Orders" data-search="tc-077 read order history rejects invalid token 08_user_orders http://localhost:3000/api/user/orders">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-077</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read order history rejects invalid token</strong><small>08_User_Orders</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/user/orders</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="08_User_Orders" data-search="tc-078 cancel order rejects missing token 08_user_orders http://localhost:3000/api/user/orders/999999/cancel">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-078</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Cancel order rejects missing token</strong><small>08_User_Orders</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/user/orders/999999/cancel</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="08_User_Orders" data-search="tc-079 cancel order rejects invalid token 08_user_orders http://localhost:3000/api/user/orders/999999/cancel">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-079</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Cancel order rejects invalid token</strong><small>08_User_Orders</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/user/orders/999999/cancel</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="09_Admin_Orders" data-search="tc-080 admin order list requires token 09_admin_orders http://localhost:3000/api/admin/orders">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-080</span><span class="method">GET</span>
+    <span class="case-title"><strong>Admin order list requires token</strong><small>09_Admin_Orders</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/orders</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Authorization error message is returned</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="09_Admin_Orders" data-search="tc-081 admin can list orders 09_admin_orders {{baseurl}}/api/admin/orders">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-081</span><span class="method">GET</span>
+    <span class="case-title"><strong>Admin can list orders</strong><small>09_Admin_Orders</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/orders</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token adminToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="09_Admin_Orders" data-search="tc-082 read admin orders rejects invalid token 09_admin_orders http://localhost:3000/api/admin/orders">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-082</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read admin orders rejects invalid token</strong><small>09_Admin_Orders</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/orders</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="09_Admin_Orders" data-search="tc-083 update order status rejects missing token 09_admin_orders http://localhost:3000/api/admin/orders/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-083</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Update order status rejects missing token</strong><small>09_Admin_Orders</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/admin/orders/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="09_Admin_Orders" data-search="tc-084 update order status rejects invalid token 09_admin_orders http://localhost:3000/api/admin/orders/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-084</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Update order status rejects invalid token</strong><small>09_Admin_Orders</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/admin/orders/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="10_Coupon_Reports_Reviews" data-search="tc-085 admin can list coupons 10_coupon_reports_reviews {{baseurl}}/api/admin/coupons">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-085</span><span class="method">GET</span>
+    <span class="case-title"><strong>Admin can list coupons</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/coupons</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token adminToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="10_Coupon_Reports_Reviews" data-search="tc-086 admin can query revenue report 10_coupon_reports_reviews {{baseurl}}/api/admin/reports/revenue?type=month">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-086</span><span class="method">GET</span>
+    <span class="case-title"><strong>Admin can query revenue report</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/reports/revenue?type=month</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token adminToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="skipped" data-folder="10_Coupon_Reports_Reviews" data-search="tc-087 admin can query order details report 10_coupon_reports_reviews {{baseurl}}/api/admin/reports/order-details?type=month">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-087</span><span class="method">GET</span>
+    <span class="case-title"><strong>Admin can query order details report</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result skipped">BỎ QUA</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET {{baseUrl}}/api/admin/reports/order-details?type=month</code></div>
+      <div><label>Mong đợi</label><p>Theo điều kiện chạy của collection</p></div>
+      <div><label>Kết quả</label><p>Chưa gửi request</p></div>
+      <div class="notice"><label>Lý do bỏ qua</label><p>Chưa có token adminToken; cần đăng nhập thành công trước.</p></div>
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>Không có response body.</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (0)</h4><ul><li class="muted">Không có assertion chạy.</li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-088 list reviews for product 10_coupon_reports_reviews http://localhost:3000/api/reviews/23">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-088</span><span class="method">GET</span>
+    <span class="case-title"><strong>List reviews for product</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/reviews/23</code></div>
+      <div><label>Mong đợi</label><p>HTTP 200</p></div>
+      <div><label>Kết quả</label><p>200 OK · 11 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>[]</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 200</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response is a JSON array</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-089 creating a review requires token 10_coupon_reports_reviews http://localhost:3000/api/reviews">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-089</span><span class="method">POST</span>
+    <span class="case-title"><strong>Creating a review requires token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/reviews</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{
+  &quot;productId&quot;: 1,
+  &quot;soSao&quot;: 5,
+  &quot;binhLuan&quot;: &quot;Automation test&quot;
+}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Authorization error message is returned</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-090 create review rejects invalid token 10_coupon_reports_reviews http://localhost:3000/api/reviews">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-090</span><span class="method">POST</span>
+    <span class="case-title"><strong>Create review rejects invalid token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/reviews</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-091 read admin coupons rejects missing token 10_coupon_reports_reviews http://localhost:3000/api/admin/coupons">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-091</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read admin coupons rejects missing token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/coupons</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-092 read admin coupons rejects invalid token 10_coupon_reports_reviews http://localhost:3000/api/admin/coupons">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-092</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read admin coupons rejects invalid token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/coupons</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-093 create admin coupon rejects missing token 10_coupon_reports_reviews http://localhost:3000/api/admin/coupons">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-093</span><span class="method">POST</span>
+    <span class="case-title"><strong>Create admin coupon rejects missing token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/admin/coupons</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-094 create admin coupon rejects invalid token 10_coupon_reports_reviews http://localhost:3000/api/admin/coupons">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-094</span><span class="method">POST</span>
+    <span class="case-title"><strong>Create admin coupon rejects invalid token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>POST http://localhost:3000/api/admin/coupons</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-095 update admin coupon rejects missing token 10_coupon_reports_reviews http://localhost:3000/api/admin/coupons/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-095</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Update admin coupon rejects missing token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/admin/coupons/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-096 update admin coupon rejects invalid token 10_coupon_reports_reviews http://localhost:3000/api/admin/coupons/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-096</span><span class="method">PUT</span>
+    <span class="case-title"><strong>Update admin coupon rejects invalid token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>PUT http://localhost:3000/api/admin/coupons/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>{}</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-097 delete admin coupon rejects missing token 10_coupon_reports_reviews http://localhost:3000/api/admin/coupons/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-097</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Delete admin coupon rejects missing token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE http://localhost:3000/api/admin/coupons/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-098 delete admin coupon rejects invalid token 10_coupon_reports_reviews http://localhost:3000/api/admin/coupons/999999">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-098</span><span class="method">DELETE</span>
+    <span class="case-title"><strong>Delete admin coupon rejects invalid token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>DELETE http://localhost:3000/api/admin/coupons/999999</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-099 read revenue report rejects missing token 10_coupon_reports_reviews http://localhost:3000/api/admin/reports/revenue?type=month">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-099</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read revenue report rejects missing token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/reports/revenue?type=month</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-100 read revenue report rejects invalid token 10_coupon_reports_reviews http://localhost:3000/api/admin/reports/revenue?type=month">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-100</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read revenue report rejects invalid token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/reports/revenue?type=month</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-101 read order report rejects missing token 10_coupon_reports_reviews http://localhost:3000/api/admin/reports/order-details?type=month">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-101</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read order report rejects missing token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/reports/order-details?type=month</code></div>
+      <div><label>Mong đợi</label><p>HTTP 401</p></div>
+      <div><label>Kết quả</label><p>401 Unauthorized · 2 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Không có token, từ chối truy cập&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 401</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Missing token is rejected</strong></div></li></ul></section>
+  </div>
+</article>
+<article class="case-card" data-status="passed" data-folder="10_Coupon_Reports_Reviews" data-search="tc-102 read order report rejects invalid token 10_coupon_reports_reviews http://localhost:3000/api/admin/reports/order-details?type=month">
+  <button class="case-head" aria-expanded="false">
+    <span class="case-id">TC-102</span><span class="method">GET</span>
+    <span class="case-title"><strong>Read order report rejects invalid token</strong><small>10_Coupon_Reports_Reviews</small></span>
+    <span class="result passed">ĐẠT</span>
+    <span class="chevron">⌄</span>
+  </button>
+  <div class="case-detail">
+    <div class="detail-grid">
+      <div><label>Endpoint</label><code>GET http://localhost:3000/api/admin/reports/order-details?type=month</code></div>
+      <div><label>Mong đợi</label><p>HTTP 400</p></div>
+      <div><label>Kết quả</label><p>400 Bad Request · 1 ms</p></div>
+
+
+    </div>
+    <div class="detail-columns">
+      <section><h4>Request body</h4><pre>Không có request body.</pre></section>
+      <section><h4>Response body <span class="privacy">Dữ liệu nhạy cảm đã ẩn</span></h4><pre>{
+  &quot;message&quot;: &quot;Token không hợp lệ&quot;
+}</pre></section>
+    </div>
+    <section class="assertion-list"><h4>Assertions (3)</h4><ul><li class="check-pass"><span>✓</span><div><strong>HTTP status is 400</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Response time is below 5000ms</strong></div></li><li class="check-pass"><span>✓</span><div><strong>Invalid token is rejected before route handling</strong></div></li></ul></section>
+  </div>
+</article></div><div class="empty" id="empty">Không tìm thấy testcase phù hợp.</div>
+<footer>Phát sinh bởi Newman · Thông tin email, token, mật khẩu, tên và địa chỉ được ẩn khỏi báo cáo.</footer></main>
+<script>
+const cards=[...document.querySelectorAll('.case-card')];let activeFilter='all';const search=document.querySelector('#search');
+document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{document.querySelector('.filter.active').classList.remove('active');button.classList.add('active');activeFilter=button.dataset.filter;applyFilter()}));
+search.addEventListener('input',applyFilter);
+function applyFilter(){const term=search.value.toLowerCase();let visible=0;cards.forEach(card=>{const show=(activeFilter==='all'||card.dataset.status===activeFilter)&&card.dataset.search.includes(term);card.classList.toggle('hidden',!show);if(show)visible++});document.querySelector('#empty').style.display=visible?'none':'block'}
+document.querySelectorAll('.case-head').forEach(button=>button.addEventListener('click',()=>{const card=button.closest('.case-card');card.classList.toggle('open');button.setAttribute('aria-expanded',card.classList.contains('open'))}));
+</script></body></html>
