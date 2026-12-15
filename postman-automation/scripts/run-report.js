@@ -3,9 +3,9 @@ const path = require('node:path');
 const newman = require('newman');
 
 const root = path.join(__dirname, '..');
-const collectionPath = path.join(root, 'collections', 'AnhMen_API_Automation.postman_collection.json');
-const environmentPath = path.join(root, 'environments', 'AnhMen_Test_Env.postman_environment.json');
-const reportPath = path.join(root, 'reports', 'AnhMen_Full_Report.html');
+const collectionPath = process.env.ANHMEN_COLLECTION_PATH || path.join(root, 'collections', 'AnhMen_API_Automation.postman_collection.json');
+const environmentPath = process.env.ANHMEN_ENVIRONMENT_PATH || path.join(root, 'environments', 'AnhMen_Test_Env.postman_environment.json');
+const reportPath = process.env.ANHMEN_REPORT_PATH || path.join(root, 'reports', 'AnhMen_Full_Report.html');
 const collection = JSON.parse(fs.readFileSync(collectionPath, 'utf8'));
 const environment = JSON.parse(fs.readFileSync(environmentPath, 'utf8'));
 const secretKeys = new Set([
@@ -33,6 +33,12 @@ function applyLocalCredentials() {
             if (variable) variable.value = value;
         }
     }
+}
+
+function applyRunOverrides() {
+    if (process.env.ANHMEN_RUN_MUTATING_TESTS !== 'true') return;
+    const variable = environment.values.find(entry => entry.key === 'runMutatingTests');
+    if (variable) variable.value = 'true';
 }
 
 function escapeHtml(value) {
@@ -168,6 +174,9 @@ function summarize(cases, stats) {
 
 function renderReport(cases, summary) {
     const groups = [...new Set(cases.map(testCase => testCase.folder))];
+    const coverageWarning = process.env.ANHMEN_CSV_COVERAGE_STATUS === 'partial'
+        ? '<p><strong>Phạm vi chưa đầy đủ:</strong> Báo cáo phản ánh collection hiện tại, chưa ánh xạ đủ 102 ca trong CSV nguồn.</p>'
+        : '';
     const caseCards = cases.map(testCase => {
         const assertionHtml = testCase.assertions.length
             ? testCase.assertions.map(assertion => `<li class="${assertion.passed ? 'check-pass' : assertion.skipped ? 'check-skip' : 'check-fail'}"><span>${assertion.passed ? '✓' : assertion.skipped ? '–' : '×'}</span><div><strong>${escapeHtml(assertion.name)}</strong>${assertion.error ? `<small>${escapeHtml(assertion.error)}</small>` : ''}</div></li>`).join('')
@@ -225,7 +234,7 @@ main{max-width:1200px;margin:24px auto;padding:0 20px}.summary{display:grid;grid
 @media(max-width:600px){.hero{padding:25px 20px}.hero h1{font-size:23px}main{padding:0 12px}.summary{grid-template-columns:repeat(2,1fr);gap:8px}.metric{padding:13px}.metric strong{font-size:22px}.tests-head{align-items:flex-start;flex-direction:column}.search{width:100%}.case-head{gap:7px;padding:11px 9px}.case-id{min-width:42px;font-size:10px}.method{font-size:9px}.result{font-size:9px;padding:4px 6px}.case-title strong{font-size:12px}.detail-grid,.detail-columns,.assertion-list ul{grid-template-columns:1fr}.module-row{grid-template-columns:1fr}.module-track{margin-bottom:8px}}
 @media print{body{background:#fff}.hero{background:#fff;color:var(--ink);padding:16px 0}.hero p{color:var(--muted)}main{max-width:none;padding:0}.panels,.summary{break-inside:avoid}.case-detail{display:block!important}.case-card{break-inside:avoid}.filters,.search{display:none}.case-head{padding:8px}.detail-columns pre{max-height:none;white-space:pre-wrap}}
 </style></head>
-<body><header class="hero"><div class="eyebrow">Newman · API quality report</div><h1>Báo cáo kiểm thử API — Anh Men Store</h1><p>${escapeHtml(runDate)} · Backend: ${escapeHtml(environment.values.find(value => value.key === 'baseUrl').value)} · ${summary.total} testcase</p></header>
+<body><header class="hero"><div class="eyebrow">Newman · API quality report</div><h1>Báo cáo kiểm thử API — Anh Men Store</h1><p>${escapeHtml(runDate)} · Backend: ${escapeHtml(environment.values.find(value => value.key === 'baseUrl').value)} · ${summary.total} testcase</p>${coverageWarning}</header>
 <main>
 <section class="summary">
   <div class="metric"><span>Tổng testcase</span><strong>${summary.total}</strong></div>
@@ -262,6 +271,7 @@ function writeReport(summary) {
 }
 
 applyLocalCredentials();
+applyRunOverrides();
 newman.run({
     collection,
     environment,

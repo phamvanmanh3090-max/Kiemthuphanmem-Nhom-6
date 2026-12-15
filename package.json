@@ -8,7 +8,8 @@
     "start": "node backend/server/server.js",
     "dev": "nodemon backend/server/server.js",
     "test": "jest --coverage --verbose",
-    "test:report": "node scripts/test-report-server.js"
+    "test:report": "node scripts/test-report-server.js",
+    "test:blackbox": "node scripts/run-black-box.js"
   },
   "jest": {
     "testEnvironment": "node",

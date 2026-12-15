@@ -65,6 +65,18 @@ cd postman-automation
 npm run test:full
 ```
 
+### Chạy kiểm thử hộp đen
+
+Từ thư mục gốc repository, chạy:
+
+```powershell
+npm run test:blackbox
+```
+
+Lệnh này chạy collection Postman trong `black-box-test/` bằng Newman và cập nhật báo cáo tại [black-box-test/AnhMen_Full_Report.html](./black-box-test/AnhMen_Full_Report.html). Cần cài dependencies trước bằng `npm run setup`, khởi động SQL Server/backend (`npm start`) và cấu hình tài khoản kiểm thử Admin/Customer trong environment local `postman-automation/environments/AnhMen_Test_Env.postman_environment.json`. Không commit environment này nếu có thông tin đăng nhập.
+
+**Chỉ chạy với database dành riêng cho kiểm thử:** lệnh bật ca đăng ký opt-in; mỗi lần chạy có thể tạo một tài khoản mới trong database và ứng dụng không có API xóa tài khoản. Một số ca có thể bị bỏ qua nếu thiếu dữ liệu đầu vào. Báo cáo hiện cảnh báo collection chưa ánh xạ đầy đủ 102 ca trong CSV nguồn `black-box-test/kiem_thu_hop_den_anh_men_store.csv`; kết quả collection không đồng nghĩa toàn bộ CSV đã được thực thi.
+
 ## VS Code extensions
 
 `npm run setup` khuyến nghị/cài các extension sau nếu tìm thấy VS Code CLI:
