@@ -7,11 +7,11 @@
   "item": [
     {
       "name": "01. Authentication (Xac thuc)",
-      "description": "Cac API dang ky, dang nhap. Khong can xac thuc.",
+      "description": "Cac API dang ky, dang nhap. TC_AUTH_01 dang ky BAT BUOC chua field ConfirmMatKhau.",
       "item": [
         {
-          "name": "TC_AUTH_01 - Dang ky tai khoan moi",
-          "description": "Expected Result: HTTP 201, tra ve thong tin nguoi dung da tao.",
+          "name": "TC_AUTH_01 - Dang ky tai khoan moi (bat buoc ConfirmMatKhau)",
+          "description": "Expected Result: HTTP 201, tra ve thong tin nguoi dung da tao. Truong ConfirmMatKhau phai trung khop MatKhau de dang ky thanh cong.",
           "request": {
             "method": "POST",
             "header": [
@@ -23,7 +23,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\\\"HoTen\\\": \\\"Automation Test User\\\", \\\"Email\\\": \\\"auto.test@example.com\\\", \\\"MatKhau\\\": \\\"matkhau123\\\", \\\"SoDienThoai\\\": \\\"0900000000\\\", \\\"DiaChi\\\": \\\"123 Duong Test\\\"}"
+              "raw": "{\\\"HoTen\\\": \\\"Automation Test User\\\", \\\"Email\\\": \\\"auto.test@example.com\\\", \\\"MatKhau\\\": \\\"Abc123!@@\\\", \\\"ConfirmMatKhau\\\": \\\"Abc123!@@\\\", \\\"SoDienThoai\\\": \\\"0900000000\\\", \\\"DiaChi\\\": \\\"123 Duong Test\\\"}"
             },
             "url": {
               "raw": "{{base_url}}/api/auth/register",
@@ -43,6 +43,7 @@
                   "exec": [
                     "pm.test(\"HTTP status la 201\", function () { pm.response.to.have.status(201); });",
                     "pm.test(\"Response co thong tin nguoi dung\", function () { var json = pm.response.json(); pm.expect(json).to.have.property(\"id\"); pm.expect(json).to.have.property(\"email\"); pm.expect(json).to.have.property(\"hoTen\"); });",
+                    "pm.test(\"ConfirmMatKhau duoc luu trong response\", function () { var json = pm.response.json(); pm.expect(json).to.have.property(\"confirmMatKhau\"); });",
                     "pm.test(\"Cau truc du lieu hop le\", function () { var json = pm.response.json(); pm.expect(json).to.be.an(\"object\"); pm.expect(json.id).to.not.be.empty; });"
                   ],
                   "type": "text/javascript"
@@ -53,7 +54,7 @@
         },
         {
           "name": "TC_AUTH_02 - Dang nhap va luu token",
-          "description": "Expected Result: HTTP 200, tra ve token JWT. Script tu dong luu access_token.",
+          "description": "Expected Result: HTTP 200, tra ve token JWT. Script tu dong luu access_token vao bien moi truong.",
           "request": {
             "method": "POST",
             "header": [
@@ -65,7 +66,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\\\"Email\\\": \\\"auto.test@email.com\\\", \\\"MatKhau\\\": \\\"matkhau123\\\"}"
+              "raw": "{\\\"Email\\\": \\\"auto.test@email.com\\\", \\\"MatKhau\\\": \\\"Abc123!@@\\\"}"
             },
             "url": {
               "raw": "{{base_url}}/api/auth/login",
