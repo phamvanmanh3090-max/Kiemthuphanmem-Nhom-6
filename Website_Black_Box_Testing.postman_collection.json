@@ -1,0 +1,101 @@
+{
+  "info": {
+    "name": "Website_Black_Box_Testing",
+    "description": "Bo test case kiem thu hop den (Black Box) cho website Anh Men Store. Dung cho hoc cach import va chay Postman Collection / Newman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Authentication (Xac thuc)",
+      "description": "Cac API dang ky, dang nhap. Khong can xac thuc.",
+      "item": [
+        {
+          "name": "TC_AUTH_01 - Dang ky tai khoan moi",
+          "description": "Expected Result: HTTP 201, tra ve thong tin nguoi dung da tao.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\\\"HoTen\\\": \\\"Automation Test User\\\", \\\"Email\\\": \\\"auto.test@example.com\\\", \\\"MatKhau\\\": \\\"matkhau123\\\", \\\"SoDienThoai\\\": \\\"0900000000\\\", \\\"DiaChi\\\": \\\"123 Duong Test\\\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test(\"HTTP status la 201\", function () { pm.response.to.have.status(201); });",
+                    "pm.test(\"Response co thong tin nguoi dung\", function () { var json = pm.response.json(); pm.expect(json).to.have.property(\"id\"); pm.expect(json).to.have.property(\"email\"); pm.expect(json).to.have.property(\"hoTen\"); });",
+                    "pm.test(\"Cau truc du lieu hop le\", function () { var json = pm.response.json(); pm.expect(json).to.be.an(\"object\"); pm.expect(json.id).to.not.be.empty; });"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "TC_AUTH_02 - Dang nhap va luu token",
+          "description": "Expected Result: HTTP 200, tra ve token JWT. Script tu dong luu access_token.",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\\\"Email\\\": \\\"auto.test@email.com\\\", \\\"MatKhau\\\": \\\"matkhau123\\\"}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test(\"HTTP status la 200\", function () { pm.response.to.have.status(200); });",
+                    "pm.test(\"Response tra ve token JWT\", function () { var json = pm.response.json(); pm.expect(json).to.have.property(\"token\"); pm.expect(json.token).to.be.a(\"string\"); pm.expect(json.token).to.not.be.empty; });",
+                    "pm.test(\"Response co thong tin user\", function () { var json = pm.response.json(); pm.expect(json).to.have.property(\"user\"); pm.expect(json.user).to.have.property(\"role\"); });",
+                    "pm.test(\"Tu dong luu access_token\", function () { var json = pm.response.json(); pm.environment.set(\"access_token\", json.token); console.log(\"access_token da luu:\", json.token.substring(0, 10) + \"...\"); });",
+                    "pm.test(\"Ket qua nghiep vu: dang nhap duoc phep\", function () { pm.expect(pm.response.code).to.equal(200); });"
+                  ],
+                  "type": "text/javascript"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
