@@ -4,6 +4,16 @@
     "description": "30 test case TC001-TC030 từ AnhMen_BlackBox_TestCases_DangKy_DangNhap_Dau.xlsx. Chạy theo thứ tự bằng Collection Runner. TC001 tạo email mới mỗi lần chạy; TC029 gửi 16 lần đăng nhập sai; TC030 kiểm tra đăng nhập lại sau logout. API: backend src/ (npm start).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "customerEmail", "value": "khachhang@anhmen.vn" },
+    { "key": "customerPassword", "value": "Customer123" },
+    { "key": "adminEmail", "value": "admin@anhmen.vn" },
+    { "key": "adminPassword", "value": "Admin123" },
+    { "key": "registeredEmail", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "adminToken", "value": "" }
+  ],
   "item": [
     {
       "name": "01 - Đăng ký",
@@ -60,6 +70,7 @@
                   "  pm.expect(b.token).to.be.a('string').and.not.empty;",
                   "  pm.expect(b.user.role).to.equal('CUSTOMER');",
                   "  pm.expect(b.customer).to.be.an('object');",
+                  "  pm.collectionVariables.set('registeredEmail', pm.variables.get('uniqueEmail'));",
                   "  pm.environment.set('registeredEmail', pm.variables.get('uniqueEmail'));",
                   "});"
                 ]
@@ -1598,7 +1609,7 @@
                   "const id = pm.info.requestName.slice(0, 5);",
                   "const unique = Date.now() + '_' + Math.floor(Math.random() * 1000000);",
                   "pm.variables.set('uniqueEmail', 'postman_' + id + '_' + unique + '@example.com');",
-                  "const base = pm.environment.get('baseUrl');",
+                  "const base = pm.variables.get('baseUrl');",
                   "const email = 'postman_rate_' + unique + '@example.com';",
                   "pm.variables.set('rateEmail', email);",
                   "pm.variables.set('rateSetupCount', 0);",
@@ -1673,9 +1684,9 @@
                 "exec": [
                   "pm.variables.set('logoutSetupError', '');",
                   "pm.variables.set('loggedOutToken', '');",
-                  "const base = pm.environment.get('baseUrl');",
-                  "const email = pm.environment.get('customerEmail');",
-                  "const password = pm.environment.get('customerPassword');",
+                  "const base = pm.variables.get('baseUrl');",
+                  "const email = pm.variables.get('customerEmail');",
+                  "const password = pm.variables.get('customerPassword');",
                   "pm.sendRequest({",
                   "  url: base + '/api/auth/login', method: 'POST',",
                   "  header: {'Content-Type': 'application/json'},",
