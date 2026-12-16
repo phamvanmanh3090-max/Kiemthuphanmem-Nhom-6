@@ -1,25 +1,25 @@
 :root {
-  --bg: #f8f7f4;
-  --surface: #ffffff;
-  --surface-alt: #f1efe9;
-  --ink: #111827;
-  --ink-muted: #5b6472;
-  --border: #e5e1d8;
-  --accent: #b45309;
-  --accent-dark: #92400e;
-  --accent-soft: #fef3c7;
-  --success: #047857;
-  --success-bg: #d1fae5;
-  --warning: #b45309;
-  --warning-bg: #fef3c7;
-  --danger: #b91c1c;
-  --danger-bg: #fee2e2;
-  --info: #1d4ed8;
-  --info-bg: #dbeafe;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-alt: #334155;
+  --ink: #f8fafc;
+  --ink-muted: #94a3b8;
+  --border: #475569;
+  --accent: #f59e0b;
+  --accent-dark: #d97706;
+  --accent-soft: #78350f;
+  --success: #10b981;
+  --success-bg: #064e3b;
+  --warning: #f59e0b;
+  --warning-bg: #78350f;
+  --danger: #f87171;
+  --danger-bg: #7f1d1d;
+  --info: #60a5fa;
+  --info-bg: #1e3a8a;
   --radius: 12px;
   --radius-sm: 8px;
-  --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.06);
-  --shadow-md: 0 10px 25px rgba(17, 24, 39, 0.08);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.4);
   --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-serif: 'Georgia', 'Times New Roman', serif;
 }
@@ -62,12 +62,13 @@ button, input, select, textarea {
 
 /* Top announcement bar */
 .promo-bar {
-  background: var(--ink);
-  color: #f9fafb;
+  background: #1e293b;
+  color: #fbbf24;
   font-size: 0.8rem;
   text-align: center;
   padding: 8px 16px;
   letter-spacing: 0.02em;
+  border-bottom: 1px solid #334155;
 }
 
 .promo-bar strong {
@@ -79,7 +80,7 @@ button, input, select, textarea {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(15, 23, 42, 0.96);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
@@ -159,9 +160,9 @@ button, input, select, textarea {
 }
 
 .icon-btn:hover {
-  background: var(--ink);
+  background: var(--surface-alt);
   color: #fff;
-  border-color: var(--ink);
+  border-color: #6366f1;
 }
 
 .badge-count {
@@ -203,12 +204,14 @@ button, input, select, textarea {
 }
 
 .btn-primary {
-  background: var(--ink);
+  background: var(--surface);
   color: #fff;
+  border: 1px solid var(--border);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #1f2937;
+  background: var(--surface-alt);
+  border-color: #6366f1;
 }
 
 .btn-accent {
@@ -446,7 +449,7 @@ button, input, select, textarea {
 .badge-low { background: var(--warning-bg); color: var(--warning); }
 .badge-out { background: var(--danger-bg); color: var(--danger); }
 .badge-info { background: var(--info-bg); color: var(--info); }
-.badge-muted { background: #e5e7eb; color: #374151; }
+.badge-muted { background: #334155; color: #cbd5e1; }
 
 .product-body {
   padding: 14px;
@@ -566,7 +569,7 @@ button, input, select, textarea {
   padding: 9px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   outline: none;
   transition: border-color 0.15s;
@@ -647,7 +650,7 @@ button, input, select, textarea {
   align-items: center;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface);
 }
 
 .qty-control button {
@@ -884,7 +887,7 @@ table.data-table th {
     top: 70px;
     left: 0;
     right: 0;
-    background: #fff;
+    background: var(--surface);
     flex-direction: column;
     padding: 16px 20px;
     border-bottom: 1px solid var(--border);
