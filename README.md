@@ -86,3 +86,5 @@ npm start
 python automation_test/run_tests.py --validate
 # 6. Chạy thực tế
 python automation_test/run_tests.py --config automation_test/config.local.json --base-url http://localhost:3000
+
+node -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync('./data/anhmen.db'); db.prepare('DELETE FROM users WHERE email=?').run('unique_test@example.com'); console.log('Đã xóa tài khoản'); db.close();"
