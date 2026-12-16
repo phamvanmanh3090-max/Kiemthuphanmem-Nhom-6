@@ -72,6 +72,18 @@ npm run test:full
 - [SQL Server (mssql)](https://marketplace.visualstudio.com/items?itemName=ms-mssql.mssql) để làm việc với SQL Server.
 - [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) để chạy frontend tĩnh.
 
+# 1. Cài đặt
+python -m pip install -r automation_test/requirements.txt
+# 2. Tạo config
+Copy-Item automation_test/config.example.json automation_test/config.local.json
+# 3. (Sửa config.local.json với tài khoản test)
+# 4. Khởi động server (terminal khác)
+npm start
+# 5. Kiểm tra offline
+python automation_test/run_tests.py --validate
+# 6. Chạy thực tế
+python automation_test/run_tests.py --config automation_test/config.local.json --base-url http://localhost:3000
+
 Các extension này hỗ trợ phát triển; chúng không thay thế SQL Server và không cần thiết để cài các package Node.js.
 
 
