@@ -1,5 +1,12 @@
-"""Bộ chạy data-driven AnhMen. Không kết nối API khi import/--validate."""
+# -*- coding: utf-8 -*-
+"""
+Bộ chạy data-driven AnhMen (Kiểm thử hộp đen tự động).
+Không kết nối API khi import hoặc khi sử dụng --validate.
+Mục đích: Đọc danh sách test case từ Excel, gửi request HTTP thật đến API,
+kiểm tra phản hồi theo expectation, xuất báo cáo Excel/JSON.
+"""
 from __future__ import annotations
+
 import argparse
 from collections import Counter, defaultdict
 import json
@@ -10,31 +17,59 @@ import sys
 import time
 from urllib.parse import urlsplit
 import uuid
+
 import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
 import requests
 
+# Thư mục gốc chứa bộ chạy (automation_test/)
 ROOT = Path(__file__).resolve().parent
+
+# Các trạng thái có thể có của một test case sau khi chạy
 STATUSES = ('PASS', 'FAIL', 'BLOCKED', 'ERROR', 'NOT RUN')
+
+# Màu tô nền cho từng trạng thái trong báo cáo Excel (mã hex)
 COLORS = dict(zip(STATUSES, ('C6EFCE', 'FFC7CE', 'FCE4D6', 'FFEB9C', 'D9E1F2')))
-HEADERS = ['Test Case ID', 'Chức năng', 'Câu hỏi / Test Scenario', 'Method',
-           'API Endpoint', 'Input', 'Expected Output', 'Actual Output', 'Status',
-           'Error Detail', 'Response Time (ms)']
+
+# Danh sách tiêu đề cột xuất ra file báo cáo kết quả
+HEADERS = [
+    'Test Case ID', 'Chức năng', 'Câu hỏi / Test Scenario', 'Method',
+    'API Endpoint', 'Input', 'Expected Output', 'Actual Output', 'Status',
+    'Error Detail', 'Response Time (ms)'
+]
+
+# Biểu thức chính quy khớp placeholder dạng {{tên_biến}}
 VARIABLE = re.compile(r'{{([A-Za-z_][A-Za-z0-9_]*)}}')
+
+# Biểu thức chính quy nhận diện khóa nhạy cảm cần che trước khi xuất báo cáo
 SENSITIVE = re.compile(r'password|matkhau|token|authorization|secret|cookie', re.I)
+
+# Sentinel dùng để đánh dấu giá trị không tìm thấy khi tra cứu đường dẫn chấm
 MISSING = object()
 
 class Blocked(Exception):
+    """Ngoại lệ ném khi test case bị chặn (thiếu biến, thiếu fixture, tiền điều kiện không thỏa).
+    Khi bị Blocked, case không được coi là đã thực thi và thường không gửi request chính."""
     pass
+
 
 class CheckFailure(Exception):
-    pass
+    """Ngoại lệ ném khi assertion kiểm tra phản hồi không đạt (sai HTTP status hoặc nội dung).
+    Dùng để phân biệt FAIL với BLOCKED và ERROR."""
+
 
 def dumps(value):
+    """Chuyển đối tượng Python thành chuỗi JSON.
+    - ensure_ascii=False: giữ nguyên tiếng Việt (không mã hóa \\uXXXX).
+    - separators=(',', ':'): chuỗi gọn, không khoảng trắng, dùng ghi vào Excel/JSON báo cáo.
+    """
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 
 def lookup(value, path):
-    """Đường dẫn chấm, hỗ trợ chỉ số mảng; không dùng eval."""
+    """Tra cứu giá trị lồng nhau theo đường dẫn chấm (dot notation).
+    - Hỗ trợ chỉ số mảng: 'items.0.id' lấy phần tử đầu của mảng items rồi trường id.
+    - Trả về sentinel MISSING nếu không tìm thấy (không ném exception).
+    """
     if not path:
         return value
     for key in path.split('.'):
@@ -46,32 +81,50 @@ def lookup(value, path):
             return MISSING
     return value
 
+
 def substitute(value, context):
+    """Thay thế placeholder {{tên_biến}} bằng giá trị thực từ context.
+    - Đệ quy qua dict và list.
+    - Nếu toàn chuỗi là {{var}}: giữ nguyên kiểu dữ liệu của biến (số, bool...).
+    - Nếu {{var}} nằm trong văn bản: ghép thành chuỗi.
+    - Nếu biến thiếu hoặc None trong context: ném Blocked.
+    """
     if isinstance(value, dict):
         return {k: substitute(v, context) for k, v in value.items()}
     if isinstance(value, list):
         return [substitute(v, context) for v in value]
     if not isinstance(value, str):
         return value
+
     def resolve(name):
         if name not in context or context[name] is None:
             raise Blocked('Thiếu biến: ' + name)
         return context[name]
+
     match = VARIABLE.fullmatch(value)
     if match:
         return resolve(match[1])
     return VARIABLE.sub(lambda m: str(resolve(m[1])), value)
 
 def expand_json(text):
-    # Placeholder số không có dấu nháy trong Excel gốc được chuyển thành chuỗi mẫu.
+    """Sửa chuỗi JSON từ Excel khi placeholder số không có dấu nháy (ví dụ :{{variantId}}).
+Thêm dấu nháy xung quanh placeholder để chuỗi trở thành JSON hợp lệ, sau đó json.loads.
+"""
     text = re.sub(r'(:\s*|\[\s*|,\s*)({{\w+}})(?=\s*[,}\]])', r'\1"\2"', text)
     return json.loads(text)
 
 class Redactor:
+    """Lớp che dữ liệu nhạy cảm (mật khẩu, token, JWT...) trước khi xuất ra terminal, Excel, JSON."""
+
     def __init__(self):
         self.secrets = set()
 
     def learn(self, value, key=''):
+        """Quét cấu trúc dữ liệu để 'học' các giá trị nhạy cảm dựa trên tên khóa (key).
+        - Đệ quy qua dict và list.
+        - Nếu key khớp regex SENSITIVE (password, matkhau, token, authorization, secret, cookie)
+          và value là chuỗi không rỗng → thêm vào self.secrets.
+        """
         if isinstance(value, dict):
             for k, v in value.items():
                 self.learn(v, k)
@@ -82,6 +135,13 @@ class Redactor:
             self.secrets.add(value)
 
     def clean(self, value):
+        """Thay thế mọi giá trị bí mật bằng '***' trong chuỗi hoặc cấu trúc.
+        - Nếu là dict: các key nhạy cảm → '***', giá trị đệ quy clean.
+        - Nếu là list: clean từng phần tử.
+        - Nếu là chuỗi: thử parse JSON, nếu thành công → clean struct rồi dumps lại;
+          thay thế từng secret bằng '***'; che Bearer token và chuỗi JWT (eyJ...);
+          loại bỏ ký tự điều khiển Excel.
+        """
         if isinstance(value, dict):
             return {k: '***' if SENSITIVE.search(k) else self.clean(v) for k, v in value.items()}
         if isinstance(value, list):
@@ -102,6 +162,13 @@ class Redactor:
         return value
 
 def read_cases(path):
+    """Đọc danh sách test case từ file Excel.
+    - Chỉ đọc (data_only=False, read_only=True), không tính công thức.
+    - Mỗi dòng thành một dictionary, key là tên cột header.
+    - Parse cột 'Input' và 'Expected Output' từ chuỗi JSON sang dict.
+    - Gọi validate_spec để kiểm tra cú pháp của mỗi case.
+    - Sắp xếp: các case endpoint /api/auth/register và /api/auth/login luôn được đưa lên đầu.
+    """
     book = openpyxl.load_workbook(path, data_only=False, read_only=True)
     try:
         sheet = book['Test_Cases']
@@ -122,11 +189,19 @@ def read_cases(path):
     return sorted(cases, key=lambda c: 0 if c['API Endpoint'] in
                   ('/api/auth/register', '/api/auth/login') else 1)
 
+
+# Tập hợp các phép toán (assertion operator) được hỗ trợ trong expected.checks
 OPS = {'exists', 'nonempty', 'equals', 'contains', 'type', 'length', 'all_equals',
        'sorted', 'range', 'max_length', 'matches_input', 'all', 'any', 'search',
        'cart_totals', 'cart_item', 'cart_delta', 'promotion_totals'}
 
 def validate_spec(request, expected):
+    """Kiểm tra tính hợp lệ của spec trước khi chạy.
+    - auth phải là 'none', 'customer', 'admin' hoặc 'literal'.
+    - expected.status phải là số nguyên (mã HTTP).
+    - Mỗi check trong expected.checks phải có op nằm trong danh sách OPS.
+    - Đệ quy kiểm tra các bước 'before' và 'after'.
+    """
     if request.get('auth', 'none') not in ('none', 'customer', 'admin', 'literal'):
         raise ValueError('auth không hợp lệ')
     if not isinstance(expected.get('status'), int):
@@ -137,8 +212,12 @@ def validate_spec(request, expected):
     for step in request.get('before', []) + request.get('after', []):
         validate_spec(step, step['expected'])
 
+
 def compare_response(status, body, expected, request_body=None):
-    """Mọi điều kiện được kiểm tra; thiếu oracle không thể PASS."""
+    """So sánh phản hồi thực tế với mong đợi (expected).
+    Trả về danh sách chuỗi lỗi. Danh sách rỗng nghĩa là PASS.
+    Kiểm tra HTTP status và tất cả assertion checks trong expected.checks.
+    """
     errors = []
     if status != expected['status']:
         errors.append(f"HTTP: expected {expected['status']}, actual {status}")
@@ -200,7 +279,13 @@ def compare_response(status, body, expected, request_body=None):
     return errors
 
 class Runner:
+    """Điều phối việc chạy một test case: gửi request, quản lý JWT, kiểm tra assertion, ghi trace."""
+
     def __init__(self, base_url, context, timeout=15):
+        """Khởi tạo runner với base URL, context (biến toàn cục) và thời gian chờ request.
+        - trust_env=False: không sử dụng proxy/biến môi trường của hệ thống.
+        - Xóa cookies sau mỗi request để JWT của case trước không rọ vào case khác.
+        """
         self.base_url = base_url.rstrip('/')
         self.context = context
         self.timeout = timeout
@@ -212,6 +297,13 @@ class Runner:
         self.elapsed = 0.0
 
     def token(self, role):
+        """Lấy hoặc tự động đăng nhập để có JWT cho vai trò 'customer' hoặc 'admin'.
+        - Nếu đã có token trong context → trả về luôn.
+        - Nếu chưa → gửi POST /api/auth/login với email/password từ config.
+        - Kiểm tra role trong phản hồi phải khớp (CUSTOMER/ADMIN).
+        - Lưu thêm userId, customerId sau khi login thành công.
+        - Nếu thiếu email/password hoặc sai role → ném Blocked.
+        """
         name = role + 'Token'
         if self.context.get(name):
             return self.context[name]
@@ -229,6 +321,15 @@ class Runner:
         return body['token']
 
     def send(self, method, endpoint, spec):
+        """Gửi một request HTTP thật đến API.
+        - Thay thế placeholder trong endpoint, headers, json, params.
+        - Chỉ cho phép endpoint bắt đầu bằng '/api/' (chặn URL tuyệt đối, fragment).
+        - Thêm header Authorization: Bearer <token> nếu auth là customer/admin/literal.
+        - Gửi bằng requests.Session, không tự động theo redirect (allow_redirects=False).
+        - Xóa cookies sau mỗi request để JWT không rọ giữa các case.
+        - Ghi trace (method, endpoint, input, status, body) vào self.traces.
+        - Trả về (status_code, body, payload_gửi_di).
+        """
         endpoint = substitute(endpoint, self.context)
         # Chỉ gửi tới Base URL đã chọn, không nhận absolute URL từ bảng tính.
         if not endpoint.startswith('/api/') or urlsplit(endpoint).netloc or '#' in endpoint:
@@ -260,6 +361,13 @@ class Runner:
         return response.status_code, body, payload
 
     def capture(self, body, mapping):
+        """Trích xuất biến từ phản hồi và lưu vào context để các case sau dùng.
+        - Hỗ trợ 2 kiểu mapping:
+            1. Đường dẫn đơn: 'cartId': 'cart.id'
+            2. Nâng cao (object path/where/field): lấy phần tử trong mảng thỏa điều kiện where,
+               rồi lấy trường field.
+        - Nếu không lấy được biến → ném Blocked.
+        """
         for name, path in mapping.items():
             if isinstance(path, dict):
                 options = substitute(path, self.context)
@@ -274,6 +382,12 @@ class Runner:
         self.redactor.learn(self.context)
 
     def step(self, step, prerequisite):
+        """Thực hiện một bước trước (before) hoặc bước sau (after).
+        - Gửi request, so sánh phản hồi với expected của bước đó.
+        - Nếu là bước before và thất bại → Blocked (case không thể tiếp tục).
+        - Nếu là bước after và thất bại → FAIL.
+        - Sau khi assertion thành công → capture biến nếu có.
+        """
         status, body, payload = self.send(step['method'], step['endpoint'], step)
         errors = compare_response(status, body, substitute(step['expected'], self.context), payload)
         if errors:
@@ -282,6 +396,23 @@ class Runner:
         self.capture(body, step.get('capture', {}))
 
     def execute(self, case):
+        """Chạy toàn bộ một test case.
+        Luồng xử lý:
+        1. Khởi tạo kết quả mặc định NOT RUN.
+        2. Nếu case có trường 'blocked' → ngay lập tức BLOCKED, không gửi request.
+        3. Chạy các bước 'before' (mỗi bước thất bại → BLOCKED).
+        4. Gửi request chính (Method + API Endpoint).
+        5. So sánh phản hồi với expected (compare_response). Sai → FAIL.
+        6. Capture biến từ phản hồi chính.
+        7. Xử lý đặc biệt:
+           - Nếu là /api/auth/login thành công → lưu token vào context.
+           - Nếu là đổi mật khẩu thành công → cập nhật customerPassword.
+           - Nếu là logout thành công → xóa customerToken, lưu revokedToken.
+        8. Chạy các bước 'after' (thất bại → FAIL).
+        9. Mọi exception (Blocked, CheckFailure, RequestException, lỗi chạy…) được bắt
+           và gán trạng thái tương ứng.
+        10. Luôn ghi Actual Output (danh sách trace) và Response Time.
+        """
         self.traces, self.elapsed = [], 0.0
         result = {key: case.get(key, '') for key in HEADERS}
         result.update({'Status': 'NOT RUN', 'Actual Output': None, 'Error Detail': '', 'Response Time (ms)': 0})
@@ -323,6 +454,7 @@ class Runner:
         return result
 
 def style_sheet(sheet):
+    """Định dạng giao diện cho sheet Excel xuất ra (đóng panes, auto-filter, màu header, độ rộng cột, wrap text)."""
     sheet.freeze_panes = 'A2'
     sheet.auto_filter.ref = sheet.dimensions
     for cell in sheet[1]:
@@ -337,7 +469,13 @@ def style_sheet(sheet):
         sheet.column_dimensions[col].width = 55
 
 def export_report(results, output, elapsed, redactor):
-    """Chỉ xuất quan sát thực tế, che bí mật trước khi ghi mọi ô."""
+    """Xuất báo cáo ra file Excel và JSON.
+    - Sheet 'Test_Results': chi tiết từng case, che bí mật bằng redactor.clean.
+    - Sheet 'Summary': thống kê Total, Executed, từng trạng thái, Pass Rate, thời gian, nhóm theo chức năng.
+    - File JSON bên cạnh: bản đầy đủ đã che bí mật, dùng khi ô Excel bị cắt.
+    - Mọi giá trị nhạy cảm (password, token...) được thay bằng '***' trước khi ghi.
+    - Ô text bị ép kiểu 's' để chặn công thức Excel từ response.
+    """
     book = openpyxl.Workbook()
     sheet = book.active
     sheet.title = 'Test_Results'
@@ -378,6 +516,13 @@ def export_report(results, output, elapsed, redactor):
     return counts, executed
 
 def main():
+    """Điểm vào chương trình.
+    Tham số dòng lệnh: --cases, --output, --config, --base-url, --timeout, --validate.
+    Nếu --validate: chỉ đọc Excel, kiểm tra schema, in số ca bị block, không gọi HTTP, trả về code 0.
+    Nếu chạy thực tế: xây dựng context từ file config + biến môi trường ANHMEN_*,
+    tạo Runner, chạy lần lượt 401 case, xuất báo cáo Excel/JSON.
+    Mã thoát: 0 nếu toàn bộ PASS; 1 nếu có FAIL/ERROR/BLOCKED/NOT RUN.
+    """
     if hasattr(sys.stdout, 'reconfigure'): sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cases', type=Path, default=ROOT / 'test_cases.xlsx')
