@@ -86,4 +86,4 @@ python automation_test/run_tests.py --config automation_test/config.local.json -
 
 Các extension này hỗ trợ phát triển; chúng không thay thế SQL Server và không cần thiết để cài các package Node.js.
 
-
+node -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync('./data/anhmen.db'); db.prepare('DELETE FROM users WHERE email=?').run('unique_test@example.com'); console.log('Đã xóa tài khoản'); db.close();"
