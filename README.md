@@ -74,6 +74,8 @@ npm run test:full
 
 Các extension này hỗ trợ phát triển; chúng không thay thế SQL Server và không cần thiết để cài các package Node.js.
 
+git clone -b thuong --single-branch https://github.com/phamvanmanh3090-max/Kiemthuphanmem-Nhom-6.git
+
 
 # 1. Cài đặt
 python -m pip install -r automation_test/requirements.txt
