@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#app-root">Bỏ qua đến nội dung</a>
   <div class="promo-bar">
     Miễn phí vận chuyển toàn quốc cho đơn từ <strong>500.000đ</strong> • Nhập mã <strong>ANHMEN10</strong> giảm 10% • Thanh toán COD khi nhận hàng
   </div>
@@ -18,7 +19,7 @@
         <span>ANHMEN</span>
       </a>
 
-      <nav id="main-nav" class="nav-links">
+      <nav id="main-nav" class="nav-links" aria-label="Điều hướng chính">
         <a href="#/" data-nav="home">Trang chủ</a>
         <a href="#/products" data-nav="products">Sản phẩm</a>
         <a href="#/size-guide" data-nav="size-guide">Bảng size</a>
@@ -39,7 +40,7 @@
     </div>
   </header>
 
-  <main id="app-root"></main>
+  <main id="app-root" tabindex="-1"></main>
 
   <footer class="site-footer">
     <div class="container">

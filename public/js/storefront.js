@@ -15,6 +15,33 @@
   const root = document.getElementById('app-root');
   const modalRoot = document.getElementById('modal-root');
 
+  // The API remains the source of truth. Existing project assets are used
+  // only when the seeded record still points to a generic SVG mockup.
+  const LOCAL_PRODUCT_IMAGES = {
+    'AM-SM01': '/images/products/images-1766071465371-924310838.jpg',
+    'AM-SM02': '/images/products/images-1766071511502-644876410.jpg',
+    'AM-PL01': '/images/products/images-1766071301810-921956285.jpg',
+    'AM-TH01': '/images/products/images-1766071255895-326488498.jpg',
+    'AM-JN01': '/images/products/images-1766071766966-817907117.jpg',
+  };
+
+  function isGenericProductImage(url) {
+    return !url || url.includes('/images/garment-');
+  }
+
+  function productImages(product) {
+    const apiImages = (product.images || []).filter((image) => image && image.image_url);
+    const localImage = LOCAL_PRODUCT_IMAGES[product.code];
+    if (localImage && (apiImages.length === 0 || apiImages.every((image) => isGenericProductImage(image.image_url)))) {
+      return [{ image_url: localImage }];
+    }
+    return apiImages.length > 0 ? apiImages : [{ image_url: '/images/garment-shirt.svg' }];
+  }
+
+  function productThumbnail(product) {
+    return productImages(product)[0].image_url;
+  }
+
   const state = {
     user: null,
     customer: null,
@@ -135,7 +162,7 @@
   }
 
   function renderProductCard(p) {
-    const thumb = p.thumbnail || (p.images && p.images[0] && p.images[0].image_url) || '/images/garment-shirt.svg';
+    const thumb = isGenericProductImage(p.thumbnail) ? productThumbnail(p) : p.thumbnail;
     const priceText =
       p.max_price && p.max_price > p.min_price
         ? `${formatVnd(p.min_price)} - ${formatVnd(p.max_price)}`
@@ -467,7 +494,7 @@
     try {
       const data = await apiRequest(`/api/products/${encodeURIComponent(productId)}`);
       const p = data.product;
-      const images = p.images && p.images.length > 0 ? p.images : [{ image_url: '/images/garment-shirt.svg' }];
+      const images = productImages(p);
       const variants = p.variants || [];
       const colors = [...new Set(variants.map((v) => v.color))];
       const sizes = [...new Set(variants.map((v) => v.size))];
